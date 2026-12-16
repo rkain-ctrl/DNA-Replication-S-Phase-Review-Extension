@@ -1045,7 +1045,7 @@ const KO=[
  {id:'pol',n:'DNA polymerase',out:'Short RNA primers appear, but no new DNA is built.',read:['✓','✓','✓','✓','✕','—'],why:'Primase still lays RNA primers, but nothing extends them. No DNA nucleotides are added, so the templates stay mostly single-stranded.'},
  {id:'lig',n:'Ligase',out:'Both strands get copied, but the lagging strand stays in separate pieces.',read:['✓','✓','✓','✓','✓','✕'],why:'Every step works until the end: the primers are replaced with DNA, but the nicks between pieces are never sealed. The lagging strand is left as separate Okazaki fragments.'}];
 const RROWS=['Fork opened','Twist relieved','Strands kept apart','RNA primers laid','New DNA built','Pieces joined'];
-let kSel=null,kPick=null,kT=null,kRun=false,kDone=false,kRec=store.get('lab',{});
+let kRunId=0,kSel=null,kPick=null,kT=null,kRun=false,kDone=false,kRec=store.get('lab',{});
 const kOrder=KO.map((k,j)=>j).sort(()=>Math.random()-.5);
 function kState(ko,T){const st=stateAt(T);const Z=st.enz;const drop=ids=>{st.enz=st.enz.filter(z=>!ids.includes(z.id));};
   if(ko==='hel'){st.fx=X0;st.o=0;st.S=0;st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});st.ssb=0;st.enz=[enzyme('hel',X0+60,YM,1,{ghost:1})];st.miss=[X0+60,YM,'no helicase'];}
@@ -1063,7 +1063,7 @@ function drawLab(){if(!kv.W)return;kv.begin();const c=kv.c;if(!kSel){const st=st
   if(kSel==='ssb'&&T>1.6)label(c,'no SSBs: the strands re-anneal behind the helicase',cl(st.fx-120,260,740),YT-34,'center','#c92a2a',15,800);
   const lx=14,ly=500;c.save();c.lineWidth=6.5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+26,ly);c.stroke();label(c,'old (template)',lx+32,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--new');c.beginPath();c.moveTo(lx+140,ly);c.lineTo(lx+166,ly);c.stroke();label(c,'new DNA',lx+172,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--rna');c.lineWidth=8;c.beginPath();c.moveTo(lx+252,ly);c.lineTo(lx+278,ly);c.stroke();label(c,'RNA primer',lx+284,ly+5,'left',css('--soft'),13);c.restore();}
 function kUI(){$('kos').innerHTML=KO.map(k=>`<button type="button" data-k="${k.id}" aria-pressed="${kSel===k.id}">No ${k.n}<span class="mk">${kRec[k.id]?(kRec[k.id].ok?'✓ predicted':'✓ run'):''}</span></button>`).join('');
-  $('kos').querySelectorAll('button').forEach(b=>b.onclick=()=>{kSel=b.dataset.k;kPick=null;kT=null;kDone=false;kRun=false;kUI();drawLab();});
+  $('kos').querySelectorAll('button').forEach(b=>b.onclick=()=>{kRunId++;kSel=b.dataset.k;kPick=null;kT=null;kDone=false;kRun=false;kUI();drawLab();});
   const P0=$('kPred');if(!kSel){P0.innerHTML='<em style="color:var(--soft);font-size:14px">Choose an enzyme first.</em>';}
   else P0.innerHTML=kOrder.map(j=>{const k=KO[j];let cls=kPick===k.id?'sel':'';if(kDone){if(k.id===kSel)cls='right';else if(kPick===k.id)cls='wrong';}return`<button type="button" data-k="${k.id}" class="${cls}" ${kDone||kRun?'disabled':''}>${k.out}</button>`;}).join('');
   P0.querySelectorAll('button').forEach(b=>b.onclick=()=>{kPick=b.dataset.k;kUI();});
@@ -1073,8 +1073,8 @@ function kUI(){$('kos').innerHTML=KO.map(k=>`<button type="button" data-k="${k.i
   $('kOut').innerHTML=kDone?`<div class="readout">${RROWS.map((r,j)=>`<span>${r}</span><b class="${k.read[j]==='✓'?'ok':k.read[j]==='✕'?'bad':'meh'}">${k.read[j]}</b>`).join('')}</div><p style="margin:8px 0 0;color:var(--ink)"><b>${kPick===kSel?'Your prediction matched.':'Your prediction did not match.'}</b> ${k.why}</p>`:'Run the fork to see what happened.';
   $('kMis').innerHTML=KO.map(k=>`<li class="${kRec[k.id]?'done':''}"><span class="box">✓</span><span><b>Remove ${k.n}</b> <small>${kRec[k.id]?(kRec[k.id].ok?'predicted correctly':'run, prediction missed'):''}</small></span></li>`).join('');
   const n=Object.keys(kRec).length,ok=Object.values(kRec).filter(r=>r.ok).length;$('kScore').textContent=`${n} of 6 run · ${ok} predicted on the first try`;}
-$('kRun').onclick=()=>{if(!kSel||!kPick)return;if(kDone){kDone=false;}kRun=true;kUI();let lt=performance.now();kT=0.8;const end=kEnd(kSel);
-  const tick=t=>{const dt=(t-lt)/1000;lt=t;kT=Math.min(end,kT+dt*1.25*(+$('sp').value));drawLab();if(kT<end&&!$('secK').hidden){requestAnimationFrame(tick);return;}kT=end;kRun=false;kDone=true;if(!kRec[kSel]){kRec[kSel]={ok:kPick===kSel};store.set('lab',kRec);}kUI();drawLab();};requestAnimationFrame(tick);};
+$('kRun').onclick=()=>{if(!kSel||!kPick||kRun)return;if(kDone){kDone=false;}kRun=true;kUI();let lt=performance.now();kT=0.8;const ko=kSel,pick=kPick,end=kEnd(ko),id=++kRunId;
+  const tick=t=>{if(id!==kRunId)return;if($('secK').hidden){kRun=false;kT=null;kUI();return;}const dt=(t-lt)/1000;lt=t;kT=Math.min(end,kT+dt*1.25*(+$('sp').value));drawLab();if(kT<end){requestAnimationFrame(tick);return;}kT=end;kRun=false;kDone=true;if(!kRec[ko]){kRec[ko]={ok:pick===ko};store.set('lab',kRec);}kUI();drawLab();};requestAnimationFrame(tick);};
 new ResizeObserver(()=>{if(!$('secK').hidden)drawLab();}).observe($('kc'));
 kUI();
 
