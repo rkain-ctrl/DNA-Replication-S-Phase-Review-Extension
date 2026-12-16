@@ -78,6 +78,7 @@ input[type=range]{width:130px;accent-color:var(--acc);height:44px}
 .side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;overflow:auto;min-height:0}
 .map svg{display:block;width:100%;height:auto;max-height:120px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 .map p{margin:4px 0 8px;font-size:13px;line-height:1.25}
+.zout{width:100%;min-height:40px;margin-bottom:10px;font-size:14px;background:var(--bg)}
 .chk{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
 .chk li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 8px;align-items:center;padding:2px 8px;min-height:32px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);transition:background .4s,border-color .4s}
 .chk .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font:800 14px/1 sans-serif;color:transparent;transition:all .3s}
@@ -300,6 +301,7 @@ kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line
     <div class="map"><h3>You are here</h3>
       <svg id="msvg" viewBox="0 0 300 120" role="img" aria-label="Map of the DNA showing which fork the animation shows"></svg>
       <p id="mapTxt"></p>
+      <button id="zout" type="button" class="zout">⤢ Zoom out to the cell cycle</button>
     </div>
     <div><h3>Enzymes at work <small>✓ when they act</small></h3><ul class="chk" id="enzL"></ul></div>
     <div class="tallyw"><h3>New strands so far</h3><div class="tally" id="tally"></div></div>
@@ -822,9 +824,12 @@ function introSVG(){const cx=330,cy=250,R=170,r=105;const seg=(a0,a1,fill,txt,bi
    <rect x="38" y="20" width="16" height="120" rx="8" fill="#2f4b7c"/><rect x="64" y="20" width="16" height="120" rx="8" fill="#2f4b7c"/><circle cx="59" cy="80" r="9" fill="#e6a700"/><text x="60" y="166" text-anchor="middle" font-size="15" fill="#5a6680">2 identical</text><text x="60" y="184" text-anchor="middle" font-size="15" fill="#5a6680">sister chromatids</text></g>
    <text x="${cx+175}" y="${cy+140}" font-size="17" font-weight="700" fill="#7a5c00">S = DNA synthesis</text>`;}
 introSVG();
-function zoomIn(){const iv=$('intro');const sv=$('isvg');sv.style.transform='translate(-60%,-55%) scale(2.6)';iv.classList.add('zoom');store.set('intro',1);setTimeout(()=>{go(store.get('step',0),true);},1400);}
+function zoomIn(){const iv=$('intro');const sv=$('isvg');iv.style.transition='';sv.style.transition='';sv.style.transform='translate(-60%,-55%) scale(2.6)';iv.classList.add('zoom');store.set('intro',1);setTimeout(()=>{go(cur,true);},1400);}
 $('introGo').onclick=zoomIn;$('isvg').onclick=zoomIn;
-$('zm').onclick=()=>{$('setPop').hidden=true;const iv=$('intro');iv.classList.remove('zoom');$('isvg').style.transform='';playing=false;setPlay();};
+function zoomOut(){playing=false;setPlay();try{speechSynthesis.cancel();}catch(e){}$('pred').hidden=true;predWait=false;const iv=$('intro'),sv=$('isvg');
+  sv.style.transition='none';sv.style.transform='translate(-60%,-55%) scale(2.6)';iv.style.transition='opacity .45s ease';iv.classList.remove('zoom');void iv.offsetWidth;
+  requestAnimationFrame(()=>{sv.style.transition='';sv.style.transform='';});$('introGo').textContent=`Zoom back into step ${cur} ▶`;$('introMsg').innerHTML='DNA is copied during <b>S phase</b>, before the cell divides.';}
+$('zm').onclick=()=>{$('setPop').hidden=true;zoomOut();};$('zout').onclick=zoomOut;
 function sizeCap(){const c=document.querySelector('.cap');if(!c||!c.offsetParent)return;c.style.minHeight='';const keep=cur;let mx=0;for(let i=0;i<STEPS.length;i++){cur=i;caption();mx=Math.max(mx,c.offsetHeight);}cur=keep;caption();c.style.minHeight=mx+'px';}
 let capT=null;window.addEventListener('resize',()=>{clearTimeout(capT);capT=setTimeout(sizeCap,150);});
 try{document.fonts&&document.fonts.ready.then(sizeCap);}catch(e){}
