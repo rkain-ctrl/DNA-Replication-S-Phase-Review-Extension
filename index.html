@@ -670,7 +670,7 @@ function stateAt(T){const st={T,fx:X0,o:0,S:0,lead:null,frags:[],enz:[],ssb:0,hx
   return st;}
 
 /* =============== step 14: many bubbles along a long chromosome =============== */
-const BO=[{x:110,t:.05},{x:300,t:.12},{x:520,t:.02},{x:760,t:.17},{x:905,t:.08}],BV=330,BY=262;
+const BO=[100,300,500,700,900].map(x=>({x,t:.06})),BV=220,BY=262;
 function bigState(q){const qq=Math.min(q,.62);const w=BO.map(o=>Math.max(0,(qq-o.t)*BV));
   const rep=x=>BO.some((o,i)=>w[i]>14&&Math.abs(x-o.x)<=w[i]);
   const forks=[];BO.forEach((o,i)=>{if(w[i]<=14)return;[-1,1].forEach(d=>{const fx=o.x+d*w[i];if(fx<-5||fx>1005)return;const inOther=BO.some((p,j)=>j!==i&&w[j]>0&&Math.abs(fx-p.x)<w[j]-2);if(!inOther)forks.push({x:fx,d,o:i});});});
@@ -698,8 +698,8 @@ function drawBig(c,q){fno++;const S=bigState(q),sep=40*E(q,.66,.82),hx=E(q,.7,.8
   c.save();c.globalAlpha=1-E(q,.66,.72);const bx=330,bw=340,by=76;c.fillStyle=css('--panel');c.strokeStyle=css('--line');c.lineWidth=1;c.beginPath();c.roundRect(bx,by,bw,10,5);c.fill();c.stroke();c.fillStyle=css('--acc');c.beginPath();c.roundRect(bx,by,Math.max(.01,bw*pct),10,5);c.fill();
   label(c,`${Math.round(pct*100)}% copied`,bx+bw+12,by+10,'left',css('--soft'),13.5,800,false);c.restore();
   /* callouts */
-  if(q>.12&&q<.32){const o=BO[2];lead(c,o.x,BY-OP-46,o.x,BY-OP-4);label(c,'replication bubble',o.x,BY-OP-54,'center',css('--ink'),15);}
-  if(q>.3&&q<.6){let best=null;S.forks.filter(f=>f.d>0).forEach(f1=>S.forks.filter(f=>f.d<0&&f.x>f1.x).forEach(f2=>{const g=f2.x-f1.x;if(!best||g<best.g)best={g,x:(f1.x+f2.x)/2};}));if(best&&best.g<90){const x=cl(best.x,130,870);lead(c,x,BY-OP-46,best.x,BY-10);label(c,'forks meet; the pieces are joined',x,BY-OP-54,'center',css('--acc'),15);}}
+  if(q>.1&&q<.32){const o=BO[2];lead(c,o.x,BY-OP-46,o.x,BY-OP-4);label(c,'replication bubble',o.x,BY-OP-54,'center',css('--ink'),15);}
+  if(q>.3&&q<.6){let best=null;S.forks.filter(f=>f.d>0).forEach(f1=>S.forks.filter(f=>f.d<0&&f.x>f1.x).forEach(f2=>{const g=f2.x-f1.x;const mx=(f1.x+f2.x)/2;if(!best||Math.abs(mx-600)<Math.abs(best.x-600))best={g,x:mx};}));if(best&&best.g<90){const x=cl(best.x,130,870);lead(c,x,BY-OP-46,best.x,BY-10);label(c,'forks meet; the pieces are joined',x,BY-OP-54,'center',css('--acc'),15);}}
   if(q>.66){c.save();c.globalAlpha=E(q,.72,.8);label(c,'Copy 1',22,BY-38-sep-24,'left',css('--ink'),15,800);label(c,'Copy 2',22,BY+38+sep+34,'left',css('--ink'),15,800);banner(c,'Two identical DNA molecules, each one old strand + one new',500,BY+4,css('--gold'),'#1d2a44',15);c.restore();}
   /* legend */
   const lx=14,ly=492;c.save();c.lineCap='butt';c.lineWidth=5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+24,ly);c.stroke();label(c,'old (template)',lx+30,ly+5,'left',css('--soft'),13);
