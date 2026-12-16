@@ -461,7 +461,7 @@ function yy(x,st){let tt=tY(x,st),bt=2*YM-tt,tn=tt+G,bn=bt-G;
   return[tt,tn,bn,bt];}
 function helixness(x,st){return x>=st.fx?1:1-oAt(x,st);}
 /* build coloured pieces of the two new strands */
-function newPieces(st){const T=[],B=[],tg=[],bg=[];
+function newPieces(st){const T=[],B=[],tg=[],bg=[],bn=[];
   if(st.ffT!=null){T.push({a:-12,b:st.ffT,k:'dna'});}
   else if(st.lead){const L=st.lead;
     if(L.pr>0){const rep=L.rep||0;if(rep>0)T.push({a:X0,b:X0+P*rep,k:'dna'});if(L.pr>rep)T.push({a:X0+P*rep,b:X0+P*L.pr,k:'rna'});}
@@ -472,9 +472,9 @@ function newPieces(st){const T=[],B=[],tg=[],bg=[];
     if(rep>0)B.push({a:f.s-P*rep,b:f.s,k:'dna'});
     if(f.pr>rep)B.push({a:f.s-P*f.pr,b:f.s-P*rep,k:'rna'});
     if(f.e!=null&&f.e<f.s-P-.5)B.push({a:f.e,b:f.s-P,k:'dna'});
-    if(rep>=1&&!f.seal)bg.push(f.s-P);
+    if(rep>=1&&!f.seal){bg.push(f.s-P);bn.push(f.s-P);}
     const nx=st.frags[j+1];if(nx&&nx.e!=null&&nx.e<=f.s+.5&&rep===0)bg.push(f.s);});
-  return{T,B,tg,bg};}
+  return{T,B,tg,bg,bn};}
 const covers=(arr,x)=>arr.some(p=>x>=p.a-1&&x<=p.b+1);
 function strokeRun(c,fn,a,b,col,w,backFn,plain){if(b-a<.5)return;c.lineCap='butt';c.lineJoin='round';let run=[],bk=null;
   const flush=()=>{if(run.length>1){const path=()=>{c.beginPath();run.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));};
@@ -727,8 +727,8 @@ function stepLabels(c,st,i,q){const ink=css('--ink'),soft=css('--soft'),T=st.T;c
     if(q>.12&&q<.9)banner(c,'fork moves →',st.fx+80,YM+66,css('--gold'),'#1d2a44',14);}
   if(i>=2&&i<=11)enzLab('topo','Topoisomerase',0,64);
   if(i===2){if(q>.25&&q<.85)label(c,'releasing the extra twist',st.fx+150,YM+88,'center',soft,13.5);if(q>.8)label(c,'relaxed',st.fx+300,YM-44,'center',css('--acc'),14);else if(q<.3)label(c,'overwound',st.fx+300,YM-44,'center',css('--rna'),14);}
-  if(i===3){lead(c,150,YB+38,166,YB+12);label(c,'Single-strand binding proteins',150,YB+56,'center',ink,15);label(c,'keep the strands from re-annealing',150,YB+76,'center',soft,13.5);}
-  if(i>=4&&i<=11){/* legend */const lx=14,ly=482;c.save();c.lineWidth=6.5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+26,ly);c.stroke();label(c,'old (template)',lx+32,ly+5,'left',soft,13);
+  if(i===3&&st.ssb>.4){lead(c,150,YB+38,166,YB+12);label(c,'Single-strand binding proteins',150,YB+56,'center',ink,15);label(c,'keep the strands from re-annealing',150,YB+76,'center',soft,13.5);}
+  if(i>=4&&i<=12&&!(i===12&&st.T>12.55)){/* legend */const lx=14,ly=482;c.save();c.lineWidth=6.5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+26,ly);c.stroke();label(c,'old (template)',lx+32,ly+5,'left',soft,13);
     c.strokeStyle=css('--new');c.beginPath();c.moveTo(lx+140,ly);c.lineTo(lx+166,ly);c.stroke();label(c,'new DNA',lx+172,ly+5,'left',soft,13);
     c.strokeStyle=css('--rna');c.lineWidth=8;c.beginPath();c.moveTo(lx+252,ly);c.lineTo(lx+278,ly);c.stroke();label(c,'RNA primer',lx+284,ly+5,'left',soft,13);c.restore();}
   if(i===4){const pz=st.enz.find(e=>e.id==='prim'&&e.a>.5);if(pz){if(pz.y<YM){lead(c,pz.x+40,YT-30,pz.x+6,pz.y-12);label(c,'Primase',pz.x+40,YT-36,'center',ink,15);}else{lead(c,pz.x+10,YB+40,pz.x,pz.y+12);label(c,'Primase',pz.x+10,YB+58,'center',ink,15);}}
@@ -748,7 +748,7 @@ function stepLabels(c,st,i,q){const ink=css('--ink'),soft=css('--soft'),T=st.T;c
   if(i===9&&q>.25&&q<.65){const x=st.lead.end;lead(c,x-40,YT+G+40,x-4,YT+G+6,'#c92a2a');label(c,'mismatch',x-40,YT+G+56,'center','#c92a2a',14);}
   if(i===10||i===11){const np=newPieces(st);
     np.tg.forEach(x=>{lead(c,x+30,YT+G+38,x,YT+G+5);label(c,'nick',x+30,YT+G+54,'center',css('--rna'),14);});
-    np.bg.forEach(x=>{lead(c,x-26,YB-G-34,x,YB-G-5);label(c,'nick',x-26,YB-G-40,'center',css('--rna'),14);});
+    np.bn.forEach(x=>{lead(c,x-26,YB-G-34,x,YB-G-5);label(c,'nick',x-26,YB-G-40,'center',css('--rna'),14);});
     if(i===10){const z=st.enz.find(e=>e.id==='rep'&&e.a>.5);if(z){const up=z.y<YM;lead(c,z.x,up?YT-30:YB+34,z.x,up?z.y-z.ry+2:z.y+z.ry-2);label(c,'DNA polymerase (replaces primer)',z.x+(up?60:0),up?YT-38:YB+52,'center',ink,15);}
       if(q>.9)label(c,'newest primer',FR[2].s-14,YB-G-22,'center',css('--rna'),14);}
     if(i===11){const z=st.enz.find(e=>e.id==='lig'&&e.a>.5);if(z){const up=z.y<YM;lead(c,z.x,up?YT-30:YB+34,z.x,up?z.y-z.ry+2:z.y+z.ry-2);label(c,'DNA ligase',z.x,up?YT-38:YB+52,'center',ink,15);}}}
@@ -798,7 +798,7 @@ const STEPS=[
  {t:'Primers removed and replaced',d:10,s:'The RNA primers are removed. A different DNA polymerase takes out each primer and replaces it with DNA nucleotides, building from the 3′ end of the neighboring piece. This leaves a nick: a break in the sugar-phosphate backbone between two pieces of DNA.',l:'The newest primer, near the fork, waits until the next Okazaki fragment reaches it.',m:'Finishing work happens behind the fork.'},
  {t:'Ligase seals the nicks',d:9,s:'DNA ligase forms the missing bond in the sugar-phosphate backbone at each nick, joining the Okazaki fragments into one continuous strand.',l:'Ligase seals the gaps left between pieces. DNA polymerase is what fills in the nucleotides.',m:'Pieces become one continuous strand.'},
  {t:'Two copies: semiconservative',d:11,s:'Fast-forward: the forks finish copying. The result is two DNA molecules with identical base sequences. Each keeps one strand from the original molecule (old) and one newly made strand (new). That is why replication is called semiconservative.',l:'In mitosis, the two copies are separated so each new cell gets one.',m:'Copying is finished: two identical DNA molecules.'},
- {t:'Putting it all together',d:18,s:'A real chromosome is far too long for one pair of forks. Replication starts at many origins at the same time. Each origin opens a bubble with two forks moving in opposite directions, and every fork works just like the one you followed. Bubbles grow until neighboring forks meet, the pieces are joined, and the whole chromosome ends up as two identical, semiconservative copies.',l:'Look closely: each fork has a leading side and a lagging side with Okazaki fragments, just like steps 7–9.',m:'A whole chromosome: many bubbles at once.'}];
+ {t:'Putting it all together',d:18,s:'Each of your chromosomes is far too long for one pair of forks. Replication starts at many origins along the same chromosome, so many bubbles copy DNA at the same time. Each origin opens a bubble with two forks moving in opposite directions, and every fork works just like the one you followed. Bubbles grow until neighboring forks meet, the pieces are joined, and the whole chromosome ends up as two identical, semiconservative copies.',l:'Look closely: each fork has a leading side and a lagging side with Okazaki fragments, just like steps 7–9.',m:'A whole chromosome: many bubbles at once.'}];
 STEPS.forEach(S=>{const i=S.l.indexOf('🔗');if(i>=0){S.u=S.l.slice(i).split('🔗').map(t=>t.trim()).filter(Boolean);S.l=S.l.slice(0,i).trim();}});
 const PRED={6:{q:'The bottom template’s 5′ end points away from the fork. New DNA grows toward the template’s 5′ end. Which way will the bottom new strand grow?',o:['Toward the fork, like the top strand','Away from the fork','Toward the fork, but in short pieces'],a:1,why:'It grows toward the template’s 5′ end, which points away from the fork. That is what makes it the lagging strand.'},1:{q:'Helicase is about to unwind the twisted double helix. What will happen to the DNA just ahead of the fork?',o:['It will twist even tighter','It will unwind by itself','It will fall apart into single strands'],a:0,why:'Unwinding one part of a twisted rope makes the part ahead twist tighter. Topoisomerase handles this.'},
  8:{q:'DNA polymerase can only build 5′→3′. On the bottom template, which way must it build?',o:['Toward the fork','Away from the fork','Toward the fork, but more slowly'],a:1,why:'The bottom template is antiparallel to the top one, so 5′→3′ points away from the fork there.'},
@@ -1048,8 +1048,8 @@ let kSel=null,kPick=null,kT=null,kRun=false,kDone=false,kRec=store.get('lab',{})
 const kOrder=KO.map((k,j)=>j).sort(()=>Math.random()-.5);
 function kState(ko,T){const st=stateAt(T);const Z=st.enz;const drop=ids=>{st.enz=st.enz.filter(z=>!ids.includes(z.id));};
   if(ko==='hel'){st.fx=X0;st.o=0;st.S=0;st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});st.ssb=0;st.enz=[enzyme('hel',X0+60,YM,1,{ghost:1})];st.miss=[X0+60,YM,'no helicase'];}
-  if(ko==='topo'){st.fx=Math.min(st.fx,X0+110);st.enz.forEach(z=>{if(z.id==='hel')z.x=st.fx+2;});st.S=2.4*cl((T-1.1)/.9);st.lead&&(st.lead.end=X0+P);st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['topo','rep','lig']);st.enz=st.enz.filter(z=>!(z.id==='pol'&&z.tag==='G'));st.enz.forEach(z=>{if(z.id==='pol')z.x=X0+P+18;});st.enz.push(enzyme('topo',st.fx+150,YM,1,{ghost:1}));st.miss=[st.fx+150,YM,'no topoisomerase'];st.cut=0;st.swivel=0;}
-  if(ko==='ssb'){st.rean=true;st.ssb=0;st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['prim','pol','rep','lig']);st.enz.push(enzyme('prim',st.fx-150,YM,1,{ghost:1,rx:16,ry:12}));st.miss=[st.fx-150,YM,'no SSBs'];}
+  if(ko==='topo'){st.fx=Math.min(st.fx,X0+110);st.enz.forEach(z=>{if(z.id==='hel')z.x=st.fx+2;});st.S=2.4*cl((T-1.1)/.9);st.lead&&(st.lead.end=X0+P);st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['topo','rep','lig','pol']);st.enz.push(enzyme('topo',st.fx+150,YM,1,{ghost:1}));st.miss=[st.fx+150,YM,'no topoisomerase'];st.cut=0;st.swivel=0;}
+  if(ko==='ssb'){st.rean=true;st.ssb=0;st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['prim','pol','rep','lig']);}
   if(ko==='prim'){st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['prim','pol','rep','lig']);st.enz.push(enzyme('prim',X0+40,YT+13,1,{ghost:1}));st.miss=[X0+40,YT+13,'no primase'];}
   if(ko==='pol'){st.lead&&(st.lead.end=X0+P);st.frags.forEach(f=>{f.e=f.s-P;});drop(['pol','rep','lig']);st.enz.push(enzyme('pol',X0+P+30,YT+13,1,{ghost:1}));st.miss=[X0+P+30,YT+13,'no DNA polymerase'];}
   if(ko==='lig'){st.lead&&(st.lead.seal=false);st.frags.forEach(f=>f.seal=false);st.flash=[];drop(['lig']);st.ringNicks=T>11.9;if(T>11.9)st.miss=[FR[1].s-P,YB-G,'no ligase: the nicks stay open'];}
@@ -1059,7 +1059,7 @@ function drawLab(){if(!kv.W)return;kv.begin();const c=kv.c;if(!kSel){const st=st
   const T=kT==null?0.8:kT,st=kState(kSel,T);drawScene(c,st);
   if(st.miss){const[x,y,t]=st.miss;label(c,t,x,y<YM?y-40:y+56,'center','#c92a2a',15,800);}
   if(kSel==='topo'&&T>1.6)label(c,'twist builds up and the fork stalls',X0+330,YM-56,'center','#c92a2a',15,800);
-  if(kSel==='ssb'&&T>2)label(c,'strands re-anneal behind the helicase',X0+210,YM-60,'center','#c92a2a',15,800);
+  if(kSel==='ssb'&&T>1.6)label(c,'no SSBs: the strands re-anneal behind the helicase',cl(st.fx-120,260,740),YT-34,'center','#c92a2a',15,800);
   const lx=14,ly=500;c.save();c.lineWidth=6.5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+26,ly);c.stroke();label(c,'old (template)',lx+32,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--new');c.beginPath();c.moveTo(lx+140,ly);c.lineTo(lx+166,ly);c.stroke();label(c,'new DNA',lx+172,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--rna');c.lineWidth=8;c.beginPath();c.moveTo(lx+252,ly);c.lineTo(lx+278,ly);c.stroke();label(c,'RNA primer',lx+284,ly+5,'left',css('--soft'),13);c.restore();}
 function kUI(){$('kos').innerHTML=KO.map(k=>`<button type="button" data-k="${k.id}" aria-pressed="${kSel===k.id}">No ${k.n}<span class="mk">${kRec[k.id]?(kRec[k.id].ok?'✓ predicted':'✓ run'):''}</span></button>`).join('');
   $('kos').querySelectorAll('button').forEach(b=>b.onclick=()=>{kSel=b.dataset.k;kPick=null;kT=null;kDone=false;kRun=false;kUI();drawLab();});
