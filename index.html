@@ -801,14 +801,17 @@ introSVG();
 function zoomIn(){const iv=$('intro');const sv=$('isvg');sv.style.transform='translate(-60%,-55%) scale(2.6)';iv.classList.add('zoom');store.set('intro',1);setTimeout(()=>{go(store.get('step',0),true);},1400);}
 $('introGo').onclick=zoomIn;$('isvg').onclick=zoomIn;
 $('zm').onclick=()=>{$('setPop').hidden=true;const iv=$('intro');iv.classList.remove('zoom');$('isvg').style.transform='';playing=false;setPlay();};
-cur=store.get('step',0);caption();setPlay();
+function sizeCap(){const c=document.querySelector('.cap');if(!c||!c.offsetParent)return;c.style.minHeight='';const keep=cur;let mx=0;for(let i=0;i<STEPS.length;i++){cur=i;caption();mx=Math.max(mx,c.offsetHeight);}cur=keep;caption();c.style.minHeight=mx+'px';}
+let capT=null;window.addEventListener('resize',()=>{clearTimeout(capT);capT=setTimeout(sizeCap,150);});
+try{document.fonts&&document.fonts.ready.then(sizeCap);}catch(e){}
+cur=store.get('step',0);caption();setPlay();sizeCap();
 requestAnimationFrame(t=>{last=t;render();sideUpdate(sceneT(cur,0));frame(t);});
 window.__dna={stateAt,drawScene,stepLabels,inset,go:(i,qq)=>{cur=i;q=qq;caption();render();sideUpdate(sceneT(cur,q));},view,STEPS,makeView,yy,newPieces,X0,YM,YT,YB,G,P,FR,enzyme,label,lead,arrowLine,banner,blob,css,cl,E,Ln,mix,sm,store,rgba,AUD,setPause:()=>{playing=false;}};
 
 /* =============== TABS =============== */
 const TABS=[['tabS','secS'],['tabL','secL'],['tabK','secK'],['tabR','secR'],['tabE','secE']];
 function tab(id){TABS.forEach(([t,s])=>{$(t).setAttribute('aria-selected',t===id);$(s).hidden=t!==id;});store.set('tab',id);if(id!=='tabS'){playing=false;setPlay();}
-  if(id==='tabL'){bv.size();bv.dirty=1;dv.size();drawBub();drawDrill();}if(id==='tabK'){kv.size();drawLab();}if(id==='tabR')showQ();if(id==='tabE')exRender();if(id==='tabS'){view.size();render();}}
+  if(id==='tabL'){bv.size();bv.dirty=1;dv.size();drawBub();drawDrill();}if(id==='tabK'){kv.size();drawLab();}if(id==='tabR')showQ();if(id==='tabE')exRender();if(id==='tabS'){sizeCap();view.size();render();}}
 TABS.forEach(([t])=>$(t).onclick=()=>tab(t));
 
 /* =============== LEAD vs LAG: the bubble =============== */
