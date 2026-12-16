@@ -64,6 +64,12 @@ input[type=range]{width:130px;accent-color:var(--acc);height:44px}
 #phs{display:inline-flex;align-items:center;gap:6px}#phs::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--pc,#8a94a6)}
 .cap .ph .rt{display:flex;align-items:center;gap:8px}
 #say1{min-height:36px;padding:0 10px;font-size:14px;border-radius:999px}
+#uBtn{min-height:36px;padding:0 10px;font-size:13px;font-weight:400;border-radius:999px;color:var(--soft);background:transparent}
+#uBtn[aria-expanded=true]{color:var(--ink);border-color:var(--soft)}
+.cap{position:relative}
+.upop{position:absolute;right:10px;bottom:calc(100% + 6px);max-width:440px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;box-shadow:0 8px 22px rgba(0,0,0,.18);z-index:6;color:var(--ink)}
+.upop p{margin:0 0 4px}.upop p:last-child{margin:0}
+.optnote{font-size:13px;color:var(--soft);margin:0 0 6px}
 #cnt{color:var(--soft);font-weight:400;white-space:nowrap}
 #ttl{font:800 clamp(18px,2vw,22px)/1.15 Archivo,sans-serif;margin:2px 0 4px}
 #say{font-size:clamp(15px,1.5vw,17px);line-height:1.4;margin:0}
@@ -283,10 +289,11 @@ kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line
       <div id="steps" aria-label="Steps"></div>
     </div>
     <div class="cap">
-      <div class="ph"><span id="phs"></span><span class="rt"><span id="cnt"></span><button id="say1" type="button" aria-label="Read this step aloud">🔊 Read</button></span></div>
+      <div class="ph"><span id="phs"></span><span class="rt"><span id="cnt"></span><button id="uBtn" type="button" hidden aria-expanded="false">🔗 Earlier units</button><button id="say1" type="button" aria-label="Read this step aloud">🔊 Read</button></span></div>
       <div id="ttl"></div>
       <p id="say" aria-live="polite"></p>
       <div class="link" id="lnk"></div>
+      <div id="uPop" class="upop" hidden role="note"></div>
     </div>
   </div>
   <aside class="side" aria-label="Location and checklists">
@@ -717,6 +724,7 @@ function ruleOverlay(c,st,q){const ink=css('--ink'),soft=css('--soft'),gold='#b8
 function stepSpots(){return[];}
 
 /* =============== STEP-BY-STEP controller =============== */
+/* (Unit links are split off from captions below, after STEPS) */
 const GROUPS=[{n:'Start',c:'#8a94a6',s:[0]},{n:'Initiation',c:'#e6a700',s:[1,2,3]},{n:'Elongation',c:'#1f8a4c',s:[4,5,6,7,8,9,10]},{n:'Termination',c:'#7b5cc4',s:[11,12,13]}];
 const STEPS=[
  {t:'The parent DNA',d:7,s:'This is one stretch of a chromosome at the start of S phase. Two strands are held together by hydrogen bonds between paired bases (A with T, G with C). The strands are antiparallel: they run in opposite directions. Copying starts at an origin of replication.',l:'Recall: each nucleotide has a 3′ carbon with an –OH group. That 3′–OH is where new nucleotides get attached. 🔗 Unit 1: base pairs are held by hydrogen bonds, the same weak attraction that holds water molecules together. Each one is weak, but thousands together keep the helix stable.',m:'One chromosome, before copying. Copying starts at the origin.'},
@@ -733,6 +741,7 @@ const STEPS=[
  {t:'Primers removed and replaced',d:10,s:'The RNA primers are removed. A different DNA polymerase takes out each primer and replaces it with DNA nucleotides, building from the 3′ end of the neighboring piece. This leaves a nick: a break in the sugar-phosphate backbone between two pieces of DNA.',l:'The newest primer, near the fork, waits until the next Okazaki fragment reaches it.',m:'Finishing work happens behind the fork.'},
  {t:'Ligase seals the nicks',d:9,s:'DNA ligase forms the missing bond in the sugar-phosphate backbone at each nick, joining the Okazaki fragments into one continuous strand.',l:'Ligase seals the gaps left between pieces. DNA polymerase is what fills in the nucleotides.',m:'Pieces become one continuous strand.'},
  {t:'Two copies: semiconservative',d:11,s:'Fast-forward: the forks finish copying. The result is two DNA molecules with identical base sequences. Each keeps one strand from the original molecule (old) and one newly made strand (new). That is why replication is called semiconservative.',l:'In mitosis, the two copies are separated so each new cell gets one.',m:'Copying is finished: two identical DNA molecules.'}];
+STEPS.forEach(S=>{const i=S.l.indexOf('🔗');if(i>=0){S.u=S.l.slice(i).split('🔗').map(t=>t.trim()).filter(Boolean);S.l=S.l.slice(0,i).trim();}});
 const PRED={6:{q:'The bottom template’s 5′ end points away from the fork. New DNA grows toward the template’s 5′ end. Which way will the bottom new strand grow?',o:['Toward the fork','Away from the fork','It cannot grow at all'],a:1,why:'It grows toward the template’s 5′ end, which points away from the fork. That is what makes it the lagging strand.'},1:{q:'Helicase is about to unwind the twisted double helix. What will happen to the DNA just ahead of the fork?',o:['It will twist even tighter','It will unwind by itself','It will fall apart into single strands'],a:0,why:'Unwinding one part of a twisted rope makes the part ahead twist tighter. Topoisomerase handles this.'},
  8:{q:'DNA polymerase can only build 5′→3′. On the bottom template, which way must it build?',o:['Toward the fork','Away from the fork','Either way'],a:1,why:'The bottom template is antiparallel to the top one, so 5′→3′ points away from the fork there.'},
  13:{q:'When copying is finished, what will each DNA molecule be made of?',o:['Two new strands','One old strand and one new strand','A mix of old and new pieces in each strand'],a:1,why:'Each old strand served as a template for one new strand.'}};
@@ -742,7 +751,7 @@ let cur=0,q=0,playing=false,doneSteps=new Set(store.get('done',[]));
 const stepsEl=$('steps');
 GROUPS.forEach(g=>{const d=document.createElement('div');d.className='grp';d.innerHTML=`<small>${g.n}</small><div></div>`;g.s.forEach(i=>{const b=document.createElement('button');b.type='button';b.className='st';b.style.setProperty('--pc',g.c);b.innerHTML=`${i}<i></i>`;b.setAttribute('aria-label',`Step ${i}: ${STEPS[i].t}`);b.onclick=()=>{go(i,true);};d.lastChild.appendChild(b);STEPS[i].btn=b;STEPS[i].g=g;});stepsEl.appendChild(d);});
 $('enzL').innerHTML=ENZ.map(([n,s])=>`<li><span class="box">✓</span><span><b>${n}</b> <small>${s}</small></span></li>`).join('');
-function caption(){const S=STEPS[cur];$('phs').textContent=S.g.n;$('phs').style.setProperty('--pc',S.g.c);$('cnt').textContent=`Step ${cur} of ${STEPS.length-1}`;$('ttl').textContent=S.t;$('say').textContent=S.s;$('lnk').textContent=S.l;$('mapTxt').textContent=S.m;
+function caption(){const S=STEPS[cur];$('phs').textContent=S.g.n;$('phs').style.setProperty('--pc',S.g.c);$('cnt').textContent=`Step ${cur} of ${STEPS.length-1}`;$('ttl').textContent=S.t;$('say').textContent=S.s;$('lnk').textContent=S.l;$('mapTxt').textContent=S.m;$('uBtn').hidden=!S.u;$('uBtn').setAttribute('aria-expanded','false');$('uPop').hidden=true;if(S.u)$('uPop').innerHTML=S.u.map(t=>`<p>🔗 ${t}</p>`).join('');
   STEPS.forEach((s,i)=>{s.btn.classList.toggle('on',i===cur);s.btn.classList.toggle('done',doneSteps.has(i));});}
 function sideUpdate(T){const lis=$('enzL').children;ENZ.forEach(([n,s,at],j)=>{const d=T>=at+0.25;if(d&&!lis[j].classList.contains('done')){lis[j].classList.add('done','new');setTimeout(()=>lis[j].classList.remove('new'),800);}if(!d)lis[j].classList.remove('done');});
   const st=stateAt(T);const pr=(st.lead&&st.lead.pr>.9?1:0)+st.frags.filter(f=>f.pr>.9).length;const fr=st.frags.filter((f,j)=>f.e<=(j?FR[j-1].s:X0)+4).length;const rp=(st.lead&&st.lead.rep>=1?1:0)+st.frags.filter(f=>f.rep>=1).length;const sl=(st.lead&&st.lead.seal?1:0)+st.frags.filter(f=>f.seal).length;
@@ -778,6 +787,7 @@ function showPred(i){const P0=PRED[i],el=$('pred');predWait=true;el.hidden=false
   el.querySelectorAll('.po button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;el.querySelectorAll('.po button').forEach(x=>{x.disabled=true;if(+x.dataset.j===P0.a)x.classList.add('right');});if(j!==P0.a)b.classList.add('wrong');P0.done=1;
     const f=el.querySelector('.fbk');f.hidden=false;f.innerHTML=`<span>${j===P0.a?'Yes!':'Not quite.'} ${P0.why}</span><button type="button">Watch ▶</button>`;f.querySelector('button').onclick=()=>{el.hidden=true;predWait=false;};});}
 $('play').onclick=()=>{if(playing){playing=false;setPlay();return;}if(q>=1){if(cur<STEPS.length-1)go(cur+1,true);else go(0,true);return;}playing=true;setPlay();};
+$('uBtn').onclick=e=>{e.stopPropagation();const o=$('uPop').hidden;$('uPop').hidden=!o;$('uBtn').setAttribute('aria-expanded',o);};document.addEventListener('click',e=>{if(!e.target.closest('#uPop,#uBtn')){$('uPop').hidden=true;$('uBtn').setAttribute('aria-expanded','false');}});
 $('back').onclick=()=>go(cur-1,true);$('next').onclick=()=>go(cur+1,true);$('say1').onclick=speak;
 let sx=null;$('cv').addEventListener('pointerdown',e=>{sx=e.clientX;});$('cv').addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>50)go(cur+(d<0?1:-1),true);});
 document.addEventListener('keydown',e=>{if($('secS').hidden||e.target.closest('input,textarea')||!$('cardModal').hidden)return;if(e.key==='ArrowRight')go(cur+1,true);else if(e.key==='ArrowLeft')go(cur-1,true);else if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='r'||e.key==='R')go(cur,true);});
@@ -1040,8 +1050,8 @@ function drawTap(Q,cv){const v=cv.__v||(cv.__v=makeView(cv,1000,470,'tap',()=>dr
   const S=rvS[RQ.indexOf(Q)];if(S){if(S.pt){c.strokeStyle=S.ok?css('--acc'):'#c92a2a';c.lineWidth=3;c.beginPath();c.arc(S.pt[0],S.pt[1],14,0,7);c.stroke();}
     c.strokeStyle=css('--acc');c.lineWidth=4;if(Q.tap==='lead'){c.beginPath();c.roundRect(X0-6,YT+G-16,630-X0+6,32,12);c.stroke();}TAPANS[Q.tap].forEach(([x,y])=>{c.beginPath();c.arc(x,y,24,0,7);c.stroke();});}
   return v;}
-function showQ(){const Q=RQ[rvI],S=rvS[rvI],box=$('rvq');const n=RQ.length,done=Object.keys(rvS).length;$('rvp').textContent=`Question ${rvI+1} of ${n} · ${done} answered`;$('rvbar').style.width=(done/n*100)+'%';
-  let h=`<div class="rvq"><h3>${Q.q}</h3>`;
+function showQ(){const Q=RQ[rvI],S=rvS[rvI],box=$('rvq');const n=RQ.length,nm=RQ.filter(q=>q.tp!=='cx').length,done=RQ.filter((q,j)=>q.tp!=='cx'&&rvS[j]).length;$('rvp').textContent=Q.tp==='cx'?`Optional ${rvI-nm+1} of ${n-nm}`:`Question ${rvI+1} of ${nm} · ${done} answered`;$('rvbar').style.width=(done/nm*100)+'%';
+  let h=`<div class="rvq">${Q.tp==='cx'?'<p class="optnote">Optional: connect to earlier units. Not part of your main review score.</p>':''}<h3>${Q.q}</h3>`;
   if(!Q.kind){h+=`<div class="rvo">${Q.o.map((o,j)=>{let cls='';if(S){if(j===Q.a)cls='right';else if(S.picks.includes(j))cls='wrong';}return`<button type="button" data-j="${j}" class="${cls}" ${S&&S.solved?'disabled':''}><b>${'ABCD'[j]}</b><span>${o}</span></button>`;}).join('')}</div>`;}
   if(Q.kind==='tap')h+=`<div class="tapfig"><canvas id="tapc" aria-label="Replication fork figure for tapping"></canvas></div><p style="margin:0;color:var(--soft);font-size:14px">${S&&S.solved?'':'Tap directly on the figure.'}</p>`;
   if(Q.kind==='order'){const sel=S&&S.solved?S.order:ordPick;const pool=Q.items.map((t,j)=>j).sort((a,b)=>((a*7+3)%5)-((b*7+3)%5));
@@ -1054,7 +1064,7 @@ function showQ(){const Q=RQ[rvI],S=rvS[rvI],box=$('rvq');const n=RQ.length,done=
   if(Q.kind==='tap'){const cv=$('tapc');requestAnimationFrame(()=>{const v=drawTap(Q,cv);cv.onclick=e=>{if(rvS[rvI]&&rvS[rvI].solved)return;const[x,y]=v.toV(e.clientX,e.clientY);const r=TAPZ[Q.tap](x,y);rvS[rvI]={picks:[r],ok:r===1,solved:true,pt:[x,y]};store.set('rv2',rvS);showQ();};});}
   if(Q.kind==='order'){box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ordPick.push(+b.dataset.o);showQ();});const u=$('ordU');if(u)u.onclick=()=>{ordPick.pop();showQ();};const c2=$('ordC');if(c2)c2.onclick=()=>{rvS[rvI]={order:ordPick.slice(),ok:ordPick.every((j,k)=>j===k),solved:true};ordPick=[];store.set('rv2',rvS);showQ();};}
   const ss=$('seeStep');if(ss)ss.onclick=()=>{tab('tabS');$('intro').classList.add('zoom');go(Q.st,true);};
-  $('rvback').disabled=rvI===0;$('rvnext').textContent=rvI===n-1?'See my results card':'Next ▶';store.set('rvI',rvI);}
+  $('rvback').disabled=rvI===0;$('rvnext').textContent=rvI===n-1?'See my results card':rvI===nm-1?'Optional: Units 1–3 ▶':'Next ▶';store.set('rvI',rvI);}
 $('rvback').onclick=()=>{if(rvI>0){rvI--;ordPick=[];showQ();}};$('rvnext').onclick=()=>{if(rvI<RQ.length-1){rvI++;ordPick=[];showQ();}else openCard();};
 new ResizeObserver(()=>{const cv=$('tapc');if(cv&&!$('secR').hidden)drawTap(RQ[rvI],cv);}).observe($('secR'));
 
@@ -1116,14 +1126,14 @@ function exRender(){const C=EX[exC];$('exCases').innerHTML=EX.map((e,j)=>`<butto
 /* =============== RESULTS CARD =============== */
 function openCard(){$('cardModal').hidden=false;$('cardName').value=store.get('ini','');$('cardPer').value=store.get('per','');cardBody();}
 function cardBody(){const ini=($('cardName').value||'').toUpperCase().trim(),per=$('cardPer').value.trim();store.set('ini',ini);store.set('per',per);
-  const ans=RQ.map((q,j)=>rvS[j]).filter(Boolean),rc=ans.filter(s=>s.ok).length;
+  const MQ=RQ.filter(q=>q.tp!=='cx'),ans=RQ.map((q,j)=>q.tp!=='cx'&&rvS[j]).filter(Boolean),rc=ans.filter(s=>s.ok).length;const cxA=RQ.map((q,j)=>q.tp==='cx'&&rvS[j]).filter(Boolean),cxN=RQ.length-MQ.length;
   const exA=Object.values(exS),ec=exA.filter(s=>s.ok).length;const dfirst=dr.first;const kn=Object.keys(kRec).length,kok=Object.values(kRec).filter(r=>r.ok).length;
-  const rows=Object.entries(TOP).map(([k,n])=>{const qs=RQ.map((q,j)=>[q,j]).filter(([q])=>q.tp===k),a=qs.filter(([q,j])=>rvS[j]),ok=a.filter(([q,j])=>rvS[j].ok).length;const p=a.length?ok/a.length:null;const chip=p==null?'<span class="chip n">not tried</span>':p>=.8?'<span class="chip g">Got it</span>':p>=.5?'<span class="chip y">Almost</span>':'<span class="chip r">Review</span>';
+  const rows=Object.entries(TOP).filter(([k])=>k!=='cx').map(([k,n])=>{const qs=RQ.map((q,j)=>[q,j]).filter(([q])=>q.tp===k),a=qs.filter(([q,j])=>rvS[j]),ok=a.filter(([q,j])=>rvS[j].ok).length;const p=a.length?ok/a.length:null;const chip=p==null?'<span class="chip n">not tried</span>':p>=.8?'<span class="chip g">Got it</span>':p>=.5?'<span class="chip y">Almost</span>':'<span class="chip r">Review</span>';
     return`<tr><td class="n">${n}</td><td><div class="rcbar"><i style="width:${p==null?0:p*100}%;background:${p==null?'#ccc':p>=.8?'#1f8a4c':p>=.5?'#e6a700':'#c92a2a'}"></i></div></td><td class="s">${ok}/${qs.length}</td><td>${chip}</td></tr>`;}).join('');
-  const miss=RQ.map((q,j)=>[q,j]).filter(([q,j])=>rvS[j]&&!rvS[j].ok);const steps=[...new Set(miss.map(([q])=>q.st))].sort((a,b)=>a-b);
-  $('cardBody').innerHTML=`<div class="rc"><div class="rchead"><div><div class="rckick">DNA REPLICATION · RESULTS CARD</div><div class="rcname ${ini?'':'empty'}">${ini||'Type your initials above'}</div><div class="rcmeta">${per?'Period '+per+' · ':''}${new Date().toLocaleDateString()}</div></div><div class="rcbig"><b>${rc}/${RQ.length}</b><small>review, first try</small></div></div>
-   ${ans.length<RQ.length?`<div class="rcwarn">${RQ.length-ans.length} review question${RQ.length-ans.length===1?'':'s'} not answered yet.</div>`:''}
-   <div class="rcscores"><span>Lead vs. lag drill: <b>${dfirst?dfirst.sc+'/10':'not finished'}</b></span><span>Knockout lab: <b>${kn}/6 run, ${kok} predicted</b></span><span>Extension: <b>${ec}/${exA.length||0}</b>${exA.length<12?` <small>(of 12)</small>`:''}</span></div>
+  const miss=RQ.map((q,j)=>[q,j]).filter(([q,j])=>q.tp!=='cx'&&rvS[j]&&!rvS[j].ok);const steps=[...new Set(miss.map(([q])=>q.st))].sort((a,b)=>a-b);
+  $('cardBody').innerHTML=`<div class="rc"><div class="rchead"><div><div class="rckick">DNA REPLICATION · RESULTS CARD</div><div class="rcname ${ini?'':'empty'}">${ini||'Type your initials above'}</div><div class="rcmeta">${per?'Period '+per+' · ':''}${new Date().toLocaleDateString()}</div></div><div class="rcbig"><b>${rc}/${MQ.length}</b><small>review, first try</small></div></div>
+   ${ans.length<MQ.length?`<div class="rcwarn">${MQ.length-ans.length} review question${MQ.length-ans.length===1?'':'s'} not answered yet.</div>`:''}
+   <div class="rcscores"><span>Lead vs. lag drill: <b>${dfirst?dfirst.sc+'/10':'not finished'}</b></span><span>Knockout lab: <b>${kn}/6 run, ${kok} predicted</b></span><span>Extension: <b>${ec}/${exA.length||0}</b>${exA.length<12?` <small>(of 12)</small>`:''}</span>${cxA.length?`<span style="color:var(--soft)">Optional Units 1–3: ${cxA.filter(s=>s.ok).length}/${cxN}</span>`:''}</div>
    <table class="rctopics">${rows}</table>
    ${steps.length?`<div class="rcrev"><p><b>Look again at these steps:</b></p>${steps.map(s=>`<button type="button" data-s="${s}">Step ${s}: ${STEPS[s].t}</button>`).join('')}</div>`:''}
    <div class="rcfoot">Screenshot this card and turn it in as your teacher directs.</div></div>`;
