@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DNA Replication, Step by Step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b111d);--ink:light-dark(#12203a,#e6edf8);--soft:light-dark(#5a6680,#9fb0c8);--panel:light-dark(#f3f6f9,#131c2c);--line:light-dark(#d6dde6,#26324a);--nuc:light-dark(#f3f7fc,#101a2b);--acc:#1f8a4c;--gold:#e6a700;--btn:light-dark(#12203a,#e6edf8);--btnink:light-dark(#ffffff,#0b111d);
+--old:light-dark(#2f4b7c,#8fb0e6);--new:light-dark(#1f8a4c,#4cc47e);--rna:light-dark(#d9480f,#ff8a4c);--rung:light-dark(#b9c4d4,#3a4a66);--lag:light-dark(#0b7285,#3bc9db)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:700 15px/1 "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.hdr{display:flex;align-items:center;gap:8px 14px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;position:relative}
+h1{font:800 clamp(18px,2vw,22px)/1.1 Archivo,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font:800 20px/1.2 Archivo,sans-serif;margin:0 0 10px}
+h3{font:800 15px/1.2 Archivo,sans-serif;margin:0 0 6px}
+h3 small{font:400 12px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.tabs button{min-height:44px;font-size:15px;padding:0 11px}
+.tabs button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);margin-right:6px;font-size:13px}
+.tabs button[aria-selected=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.tabs button[aria-selected=true] b{background:var(--acc);color:#fff}
+.tools{display:flex;gap:6px;position:relative}
+#setBtn{width:44px;padding:0;font-size:20px}
+.pop{position:absolute;right:0;top:52px;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:grid;gap:8px;width:250px}
+.opt{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft)}
+.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+input[type=range]{width:130px;accent-color:var(--acc);height:44px}
+.stage{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 256px;gap:10px;padding:10px 12px}
+.col{display:flex;flex-direction:column;min-height:0}
+.fig{position:relative;flex:1;min-height:230px;border-radius:14px;overflow:hidden;background:var(--nuc);border:1px solid var(--line)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro{position:absolute;inset:6px 8px;border-radius:14px;border:1px solid var(--line);background:#fbfcfe;color:#12203a;transition:opacity .7s ease 1.05s;z-index:4;overflow:hidden}
+#intro svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 58px);transform-origin:0 0;transition:transform 1.7s cubic-bezier(.55,0,.25,1)}
+#intro.zoom{opacity:0;pointer-events:none}
+#intro.zoom .introbar{opacity:0}
+.introbar{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 12px;background:#eef2f7;border-top:1px solid #d6dde6;transition:opacity .3s}
+.introbar span{font-size:15px;line-height:1.25}
+#introGo{background:var(--acc);border-color:var(--acc);color:#fff;white-space:nowrap;min-height:48px;font-size:17px;padding:0 22px;animation:cta 1.6s ease-in-out infinite}
+@keyframes cta{50%{box-shadow:0 0 0 8px rgba(31,138,76,.25)}}
+.strip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;flex:none}
+.nav{display:flex;gap:6px}
+#play{background:var(--acc);border-color:var(--acc);color:#fff;min-width:90px}
+#play.ready{animation:cta 1.6s ease-in-out infinite}
+#steps{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.grp{display:flex;flex-direction:column;gap:2px}
+.grp>small{font-size:11px;font-weight:700;color:var(--soft);letter-spacing:.03em;padding-left:2px}
+.grp>div{display:flex;gap:3px}
+.st{min-height:44px;min-width:34px;padding:0 3px;font-size:14px;position:relative;overflow:hidden;box-shadow:inset 0 4px 0 var(--pc,#8a94a6)}
+.st i{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
+.st.done{border-color:var(--acc);color:var(--acc)}
+.st.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.st.on i{background:#fff}
+.cap{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);flex:none;height:clamp(150px,22vh,180px);overflow:auto}
+.cap .ph{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#phs{display:inline-flex;align-items:center;gap:6px}#phs::before{content:'';width:12px;height:12px;border-radius:3px;background:var(--pc,#8a94a6)}
+.cap .ph .rt{display:flex;align-items:center;gap:8px}
+#say1{min-height:36px;padding:0 10px;font-size:14px;border-radius:999px}
+#cnt{color:var(--soft);font-weight:400;white-space:nowrap}
+#ttl{font:800 clamp(18px,2vw,22px)/1.15 Archivo,sans-serif;margin:2px 0 4px}
+#say{font-size:clamp(15px,1.5vw,17px);line-height:1.4;margin:0}
+.link{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,#19d3b0 18%,var(--bg));border-left:4px solid #13b394;font-size:15px;line-height:1.35}
+.link:empty{display:none}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;overflow:auto;min-height:0}
+.map svg{display:block;width:100%;height:auto;max-height:120px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.map p{margin:4px 0 8px;font-size:13px;line-height:1.25}
+.chk{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.chk li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 8px;align-items:center;padding:2px 8px;min-height:32px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);transition:background .4s,border-color .4s}
+.chk .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font:800 14px/1 sans-serif;color:transparent;transition:all .3s}
+.chk li b{font-size:15px;line-height:1.2}
+.chk li small{font-size:12px;font-weight:400;color:var(--soft)}
+.chk li.done{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
+.chk li.done .box{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk li.new{animation:pop .7s ease}
+@keyframes pop{35%{transform:scale(1.05)}}
+.tally{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:2px 0 8px}
+.tally span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:13px;line-height:1.25}
+.tally b{font-size:16px;display:block}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.predbar{position:absolute;left:8px;right:8px;top:8px;z-index:3;background:var(--bg);border:2px solid var(--gold);border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.15);font-size:15px;line-height:1.3}
+.predbar .k{color:light-dark(#7a5c00,#f1c75b);font-size:12px;font-weight:800;letter-spacing:.04em}
+.predbar .po{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.predbar .po button{min-height:40px;font-size:14px;background:var(--panel);text-align:left}
+.predbar .po button.right{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--bg))}
+.predbar .po button.wrong{border-color:#c92a2a;background:color-mix(in srgb,#c92a2a 10%,var(--bg))}
+.predbar .fbk{margin-top:6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.predbar .fbk span{flex:1 1 260px}
+.predbar .fbk button{background:var(--acc);border-color:var(--acc);color:#fff;min-height:40px}
+.predbar .skip{float:right;min-height:30px;font-size:13px;padding:0 10px;background:transparent;border:0;color:var(--soft)}
+/* lead vs lag + lab */
+.wrap2{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+.ll{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;max-width:1300px;margin:0 auto}
+.seg2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg2 button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.fig2{position:relative;border-radius:14px;overflow:hidden;background:var(--nuc);border:1px solid var(--line);aspect-ratio:1000/440}
+.fig2 canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.ctl label{display:flex;gap:6px;align-items:center;font-size:15px}
+.ctl input[type=range]{width:min(340px,60vw)}
+.ctl .go{background:var(--acc);border-color:var(--acc);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.card+.card{margin-top:10px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;line-height:1.3}
+.cmp th{font:800 14px Archivo,sans-serif;text-align:left;padding:4px 6px}
+.cmp td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.cmp td:first-child{color:var(--soft);font-weight:700;font-size:13px;width:34%}
+.cmp .same{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.fork2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.fork2>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:13.5px;line-height:1.3}
+.fork2 b{display:block;font:800 14px Archivo,sans-serif;margin-bottom:2px}
+.rule{margin-top:8px;padding:8px 10px;border-radius:10px;border-left:4px solid var(--gold);background:var(--bg);font-size:14.5px;line-height:1.35}
+.drq{font:800 clamp(17px,2vw,20px)/1.3 Archivo,sans-serif;margin:0 0 8px}
+.drfb{margin-top:8px;padding:8px 12px;border-radius:10px;border-left:4px solid var(--acc);background:var(--bg);font-size:15px;line-height:1.35}
+.drfb.no{border-left-color:#c92a2a}
+.drbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.drbtns button{min-width:120px;font-size:17px}
+.drbtns button.right{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--bg))}
+.drbtns button.wrong{border-color:#c92a2a;background:color-mix(in srgb,#c92a2a 10%,var(--bg))}
+.pips{display:flex;gap:4px;margin:4px 0 8px}
+.pips i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.pips i.g{background:var(--acc);border-color:var(--acc)}.pips i.r{background:#c92a2a;border-color:#c92a2a}.pips i.o{border-color:var(--ink)}
+.kos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kos button{min-height:46px;text-align:left;font-size:14.5px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.kos button[aria-pressed=true]{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.kos button .mk{font-size:12px;font-weight:800;color:var(--acc)}
+.kos button[aria-pressed=true] .mk{color:#fff}
+.plist{display:grid;gap:6px;margin-top:6px}
+.plist button{text-align:left;min-height:44px;padding:6px 10px;font-weight:400;line-height:1.3;background:var(--bg)}
+.plist button.sel{border-color:var(--btn);box-shadow:inset 0 0 0 1.5px var(--btn)}
+.plist button.right{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+.plist button.wrong{border-color:#c92a2a;background:color-mix(in srgb,#c92a2a 10%,var(--bg))}
+.readout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:14.5px;margin-top:6px}
+.readout b{text-align:right}
+.ok{color:var(--acc)}.bad{color:#c92a2a}.meh{color:light-dark(#9a6b00,#f1c75b)}
+/* review */
+.revwrap{flex:1;min-height:0;overflow:auto;padding:14px 12px}
+.rv{max-width:900px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3vw,26px)}
+.rvtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.rvtop span{color:var(--soft);font-size:15px}
+.rvbar{height:8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);overflow:hidden;margin:6px 0 16px}
+.rvbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.rvq h3{font:800 clamp(18px,2.2vw,22px)/1.3 Archivo,sans-serif;margin:0 0 12px}
+.rvo{display:grid;gap:8px}
+.rvo button{text-align:left;min-height:50px;padding:8px 14px;font-weight:700;line-height:1.3;display:flex;gap:12px;align-items:center;background:var(--bg)}
+.rvo button b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:14px}
+.rvo button.right{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+.rvo button.right b{background:var(--acc);border-color:var(--acc);color:#fff}
+.rvo button.wrong{border-color:#c92a2a;background:color-mix(in srgb,#c92a2a 10%,var(--bg))}
+.rvo button.wrong b{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.rvo button:disabled{opacity:1;cursor:default}
+.rvx{margin-top:12px;padding:10px 14px;border-radius:10px;border-left:4px solid var(--acc);background:var(--bg)}
+.rvx p{margin:0 0 10px}
+.rvx.no{border-left-color:#c92a2a}
+.rvx button{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.tapfig{position:relative;border-radius:12px;overflow:hidden;background:var(--nuc);border:1px solid var(--line);aspect-ratio:1000/470;margin-bottom:8px;cursor:crosshair}
+.tapfig canvas{position:absolute;inset:0;width:100%;height:100%}
+.seq{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px;align-items:center}
+.seq span{padding:8px 12px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:15px}
+.seq span.bad{background:#c92a2a}
+.seq em{color:var(--soft);font-size:15px}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{background:var(--bg);font-weight:400;line-height:1.25;padding:6px 12px;text-align:left}
+.seqtools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.seqtools button{min-height:38px;font-size:14px}
+.rvnav{display:flex;justify-content:space-between;margin-top:16px}
+#rvnext{background:var(--acc);border-color:var(--acc);color:#fff}
+/* extension */
+.ext{max-width:1200px;margin:0 auto}
+.exhead{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 20px;flex-wrap:wrap;margin-bottom:10px}
+.exhead h2{margin:0}.exhead p{margin:2px 0 0;color:var(--soft);font-size:15px}
+.excases{display:flex;gap:6px;flex-wrap:wrap}
+.excases button[aria-current=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.excases button.fin{border-color:var(--acc)}
+.exgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+.brief,.exq{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.brief h3{font:800 19px/1.2 Archivo,sans-serif;margin:2px 0 8px}
+.brief .kick{font-size:12px;font-weight:700;letter-spacing:.02em;color:#13b394}
+.brief p{margin:0 0 8px;font-size:15px;line-height:1.4}
+.brief figure{margin:8px 0 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
+.brief figure svg{display:block;width:100%;height:auto}
+.brief figcaption{font-size:12.5px;color:#4a5568;padding:4px 4px 2px;line-height:1.35}
+.exq h3{font:800 clamp(17px,2vw,20px)/1.3 Archivo,sans-serif;margin:0 0 10px}
+.exq .rvo button{min-height:48px;font-weight:400}
+.exnav{display:flex;justify-content:space-between;margin-top:12px}
+.exnav .go{background:var(--acc);border-color:var(--acc);color:#fff}
+.exprog{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:6px}
+/* modals + card */
+.modal{position:fixed;inset:0;background:rgba(10,16,30,.45);z-index:50;display:grid;place-items:center;padding:16px}
+.mbox{background:var(--bg);border-radius:16px;max-width:900px;width:100%;max-height:90vh;overflow:auto;padding:18px 20px}
+.mhead{display:flex;justify-content:space-between;align-items:center}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.key{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:15px}
+.key svg{width:52px;height:30px}
+.try{margin:0;padding-left:1.2em}
+.try li{margin-bottom:6px}
+.note{font-size:14px;color:var(--soft);border-left:3px solid var(--gold);padding-left:12px;margin:14px 0}
+kbd{font:700 13px "Atkinson Hyperlegible",sans-serif;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--bg);white-space:nowrap}
+.cbox{max-width:760px;padding:12px 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cardfields{display:flex;gap:10px;align-items:end;margin:0 0 10px;flex-wrap:wrap}
+.cardfields label{display:flex;flex-direction:column;font-size:13px;font-weight:700;color:var(--soft);gap:3px}
+.cardfields input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:44px;background:var(--bg);color:var(--ink)}
+.cardfields .nm{flex:none;width:120px}.cardfields .pd{width:84px;flex:none}.cardfields .nm input{text-transform:uppercase}.cardfields #cardClose{margin-left:auto;flex:none}
+.rc{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:14px 18px}
+.rchead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.rckick{font-weight:800;font-size:12px;letter-spacing:.06em;color:var(--acc)}
+.rcname{font-weight:800;font-size:clamp(20px,3vw,26px);line-height:1.2;margin-top:4px}
+.rcname.empty{color:#d64545;font-size:17px}
+.rcmeta{font-size:13.5px;color:var(--soft);margin-top:2px}
+.rcbig{text-align:center;min-width:96px}.rcbig b{display:block;font-weight:800;font-size:40px;line-height:1}.rcbig small{font-size:12.5px;color:var(--soft)}
+.rcscores{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:15px;margin:8px 0 2px}
+.rcwarn{background:light-dark(#fdf2e3,#2b2312);border-left:4px solid var(--gold);border-radius:8px;padding:6px 10px;font-size:14px;margin:8px 0}
+.rctopics{width:100%;border-collapse:collapse;margin-top:8px;font-size:14.5px}
+.rctopics td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.rctopics td.n{width:40%}.rctopics td.s{white-space:nowrap;text-align:right;width:64px;color:var(--soft)}
+.rcbar{height:10px;background:var(--panel);border-radius:6px;overflow:hidden;min-width:60px}.rcbar i{display:block;height:100%;border-radius:6px}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.g{background:#dff5e9;color:#137a48}.chip.y{background:#fdf0c4;color:#7a5c00}.chip.r{background:#fde3e3;color:#a32020}.chip.n{background:#eef1f5;color:#5a6680}
+.rcrev{margin-top:10px;font-size:14.5px}.rcrev p{margin:0 0 6px}
+.rcrev button{min-height:36px;margin:0 6px 6px 0;font-size:14px;padding:0 10px}
+.rcfoot{font-size:12px;color:var(--soft);margin-top:8px}
+.cardBtn{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+[hidden]{display:none!important}
+@media (max-width:1120px){h1{font-size:16px}.hdr{gap:6px 10px;padding:6px 10px}.tabs{gap:5px}.tabs button{font-size:14px;padding:0 8px}.tabs button b{width:20px;height:20px;margin-right:5px;font-size:12px}#keyBtn{padding:0 10px;font-size:14px}}
+@media (max-height:820px) and (min-width:901px){.stage{padding:8px 10px;gap:8px}.cap{height:clamp(118px,19vh,150px);padding:8px 12px;margin-top:6px}#ttl{font-size:18px}#say{font-size:15px;line-height:1.35}.link{font-size:14px;margin-top:5px;padding:4px 8px}.strip{margin-top:6px}.st,.nav button{min-height:40px}.side{padding:8px 10px}.map svg{max-height:84px}.chk{gap:3px;margin-bottom:6px}.chk li{min-height:28px;padding:1px 7px}.chk li b{font-size:14px}}
+@media (max-width:900px),(max-height:560px){.app{height:auto;min-height:100dvh}.stage{grid-template-columns:1fr}.fig{flex:none;height:auto;aspect-ratio:1000/520;min-height:0}
+  .side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;overflow:visible}.side .tallyw{grid-column:1/-1}
+  #intro{inset:0;bottom:auto;height:100%}}
+@media (max-width:900px){h1{flex-basis:100%;font-size:17px}.tabs{justify-content:flex-start}.ll{grid-template-columns:1fr}.exgrid{grid-template-columns:1fr}}
+@media (max-width:600px){.side{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}.tabs button{font-size:14px;padding:0 9px}.introbar span{font-size:13px}.kos{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#intro svg,#intro{transition:none}#introGo,#play.ready{animation:none}.chk li.new{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hdr">
+  <h1>DNA replication (S phase)</h1>
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" id="tabS" aria-selected="true"><b>1</b> Step by step</button>
+    <button type="button" role="tab" id="tabL" aria-selected="false"><b>2</b> Lead vs. lag</button>
+    <button type="button" role="tab" id="tabK" aria-selected="false"><b>3</b> Knockout lab</button>
+    <button type="button" role="tab" id="tabR" aria-selected="false"><b>4</b> Review</button>
+    <button type="button" role="tab" id="tabE" aria-selected="false"><b>5</b> Extension</button>
+  </div>
+  <div class="tools">
+    <button id="keyBtn" type="button">Key &amp; tips</button>
+    <button id="setBtn" type="button" aria-expanded="false" aria-controls="setPop" aria-label="Settings">⚙</button>
+    <div class="pop" id="setPop" hidden>
+      <label class="opt">Speed <input id="sp" type="range" min="0.4" max="2" step="0.05" value="1" aria-label="Playback speed"></label>
+      <label class="opt"><input id="hold" type="checkbox" checked> Pause after each step</label>
+      <label class="opt"><input id="auto" type="checkbox"> Read each step aloud</label>
+      <label class="opt"><input id="predOn" type="checkbox"> Predict before key steps</label>
+      <button id="zm" type="button">Show the cell cycle again</button>
+      <button id="fs" type="button">Full screen</button>
+    </div>
+  </div>
+</header>
+
+<main class="stage" id="secS">
+  <div class="col">
+    <div class="fig" id="fig">
+      <canvas id="cv" aria-label="Animated replication fork. The caption below describes each step."></canvas>
+      <div id="pred" class="predbar" hidden aria-live="polite"></div>
+      <div id="intro">
+        <svg id="isvg" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The cell cycle with S phase highlighted"></svg>
+        <div class="introbar"><span id="introMsg">DNA is copied during <b>S phase</b>, before the cell divides.</span><button id="introGo" type="button">Zoom into S phase ▶</button></div>
+      </div>
+    </div>
+    <div class="strip">
+      <div class="nav">
+        <button id="back" type="button" aria-label="Previous step">◀</button>
+        <button id="play" type="button">Play</button>
+        <button id="next" type="button" aria-label="Next step">▶</button>
+      </div>
+      <div id="steps" aria-label="Steps"></div>
+    </div>
+    <div class="cap">
+      <div class="ph"><span id="phs"></span><span class="rt"><span id="cnt"></span><button id="say1" type="button" aria-label="Read this step aloud">🔊 Read</button></span></div>
+      <div id="ttl"></div>
+      <p id="say" aria-live="polite"></p>
+      <div class="link" id="lnk"></div>
+    </div>
+  </div>
+  <aside class="side" aria-label="Location and checklists">
+    <div class="map"><h3>You are here</h3>
+      <svg id="msvg" viewBox="0 0 300 120" role="img" aria-label="Map of the DNA showing which fork the animation shows"></svg>
+      <p id="mapTxt"></p>
+    </div>
+    <div><h3>Enzymes at work <small>✓ when they act</small></h3><ul class="chk" id="enzL"></ul></div>
+    <div class="tallyw"><h3>New strands so far</h3><div class="tally" id="tally"></div></div>
+  </aside>
+</main>
+
+<main class="wrap2" id="secL" hidden>
+  <div class="ll">
+    <div>
+      <div class="seg2" role="group" aria-label="View"><button type="button" id="vBub" aria-pressed="true">Explore the bubble</button><button type="button" id="vDr" aria-pressed="false">Which is which? drill</button></div>
+      <div id="bubV">
+        <div class="fig2"><canvas id="bc" aria-label="A replication bubble with two forks moving apart. The comparison table describes it."></canvas></div>
+        <div class="ctl">
+          <button type="button" id="bPlay" class="go">Play</button>
+          <label>Open the bubble <input type="range" id="bU" min="0" max="1000" value="0" aria-label="How far the forks have moved"></label>
+          <label><input type="checkbox" id="bFol"> Follow the top template only</label>
+          <label><input type="checkbox" id="bArr" checked> Growth arrows</label>
+          <label><input type="checkbox" id="bEnds" checked> 5′ and 3′ ends</label>
+        </div>
+      </div>
+      <div id="drV" hidden>
+        <div class="card" style="margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><span id="drN" style="color:var(--soft);font-size:14px"></span><span id="drS" style="font-weight:700"></span></div>
+          <div class="pips" id="drP"></div>
+          <p class="drq" id="drQ"></p>
+        </div>
+        <div class="fig2" id="drFig"><canvas id="dc" aria-label="A single replication fork for the drill question"></canvas></div>
+        <div class="drbtns" id="drB"></div>
+        <div id="drH"></div>
+        <div id="drF" aria-live="polite"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Leading vs. lagging</h3>
+        <table class="cmp" id="cmpT"></table>
+      </div>
+      <div class="card" id="ruleCard"></div>
+      <div class="card" id="forkCards"></div>
+      <div class="rule"><b>The one rule behind it all:</b> DNA polymerase only adds to a 3′ end, so new DNA always grows 5′→3′. That means it grows toward the <b>template's 5′ end</b>. If that is the way the fork is moving, you get the leading strand. If not, you get the lagging strand.</div>
+    </div>
+  </div>
+</main>
+
+<main class="wrap2" id="secK" hidden>
+  <div class="ll">
+    <div>
+      <h2 style="margin-bottom:4px">Knockout lab: remove one enzyme</h2>
+      <p style="margin:0 0 8px;color:var(--soft);font-size:15px">Pick an enzyme to remove, predict what will go wrong, then run the fork and check.</p>
+      <div class="fig2" style="aspect-ratio:1000/520"><canvas id="kc" aria-label="A replication fork running with one enzyme removed. The readout describes the result."></canvas></div>
+      <div class="ctl"><button type="button" id="kRun" class="go" disabled>Run the fork</button><span id="kMsg" style="font-size:15px;color:var(--soft)">Choose an enzyme to remove.</span></div>
+    </div>
+    <div>
+      <div class="card"><h3>1. Remove one enzyme</h3><div class="kos" id="kos"></div></div>
+      <div class="card"><h3>2. Predict the result</h3><div class="plist" id="kPred"><em style="color:var(--soft);font-size:14px">Choose an enzyme first.</em></div></div>
+      <div class="card"><h3>3. Readout</h3><div id="kOut" style="font-size:14.5px;color:var(--soft)">Run the fork to see what happened.</div></div>
+      <div class="card"><h3>Missions <small id="kScore"></small></h3><ul class="chk" id="kMis" style="margin:0"></ul></div>
+    </div>
+  </div>
+</main>
+
+<main class="revwrap" id="secR" hidden>
+  <div class="rv">
+    <div class="rvtop"><h2>Check your understanding</h2><span id="rvp"></span></div>
+    <p style="margin:2px 0 0;color:var(--soft);font-size:15px">Tap an answer to see why it is right or wrong. Your first try is what counts on your results card. <button type="button" class="cardBtn" id="rvCard" style="min-height:36px;font-size:14px;margin-left:6px">📋 My results card</button></p>
+    <div class="rvbar"><i id="rvbar"></i></div>
+    <div id="rvq"></div>
+    <div class="rvnav"><button id="rvback" type="button">◀ Back</button><button id="rvnext" type="button">Next ▶</button></div>
+  </div>
+</main>
+
+<main class="revwrap" id="secE" hidden>
+  <div class="ext">
+    <div class="exhead">
+      <div><h2>Extension: when replication goes differently</h2><p>Use the model to explain real data. Each case has its own background, method and results.</p><button type="button" class="cardBtn" style="margin-top:8px" id="exCard">📋 My results card</button></div>
+      <div class="excases" id="exCases"></div>
+    </div>
+    <div class="exgrid">
+      <article class="brief" id="exBrief"></article>
+      <section class="exq" id="exQ" aria-live="polite"></section>
+    </div>
+  </div>
+</main>
+</div>
+
+<div class="modal" id="cardModal" hidden role="dialog" aria-modal="true" aria-labelledby="cardTtl">
+  <div class="mbox cbox">
+    <div class="cardfields"><h2 id="cardTtl" class="sr">My results card</h2><label class="nm">Your initials<input id="cardName" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="e.g. JR"></label><label class="pd">Period<input id="cardPer" type="text" inputmode="numeric" maxlength="4"></label><button id="cardClose" type="button" aria-label="Close">✕</button></div>
+    <div id="cardBody"></div>
+  </div>
+</div>
+<div class="modal" id="keyModal" hidden role="dialog" aria-modal="true" aria-labelledby="keyTtl">
+  <div class="mbox">
+    <div class="mhead"><h2 id="keyTtl">Key &amp; tips</h2><button id="keyClose" type="button" aria-label="Close">✕</button></div>
+    <div class="mgrid">
+      <div><h3>Key</h3><div class="key" id="key"></div></div>
+      <div><h3>Think about it</h3><ol class="try" id="try"></ol><p class="note" id="lim"></p>
+        <p class="opt" style="display:block">Swipe left or right on the animation to change step. Tap the current step number to replay it. Keyboard: <kbd>→</kbd> next, <kbd>←</kbd> back, <kbd>Space</kbd> play or pause, <kbd>R</kbd> replay</p></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=q=>q<.5?2*q*q:1-(-2*q+2)**2/2;
+const E=(T,a,b)=>ease(cl((T-a)/(b-a)));
+const Ln=(T,a,b)=>cl((T-a)/(b-a));
+const mix=(a,b,f)=>a+(b-a)*f;
+const sm=t=>t*t*(3-2*t);
+const store={get(k,d){try{const v=localStorage.getItem('dnarep1:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('dnarep1:'+k,JSON.stringify(v));}catch(e){}}};
+/* resolve CSS colors (light/dark aware) */
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const cache={};let fno=0,cacheF=-1;
+function css(n){if(cacheF!==fno){for(const k in cache)delete cache[k];cacheF=fno;}if(!(n in cache)){probe.style.color=`var(${n})`;cache[n]=getComputedStyle(probe).color;}return cache[n];}
+const rgba=(c,a)=>c.startsWith('rgba')?c.replace(/[\d.]+\)$/,a+')'):c.replace('rgb(','rgba(').replace(')',`,${a})`);
+window.__boxes=[];
+function AUD(c,t,x,y,w,h){if(!window.__audit||!c.__aud||c.globalAlpha<.25)return;const m=c.getTransform(),d=c.__dpr||1;window.__boxes.push({t,x:(m.a*x+m.e)/d,y:(m.d*y+m.f)/d,w:m.a*w/d,h:m.d*h/d,cv:c.__aud});}
+function label(c,s,x,y,al,col,sz,wt,halo){if(!s)return;c.font=`${wt||700} ${sz||15}px "Atkinson Hyperlegible",sans-serif`;const w=c.measureText(s).width,z=sz||15;AUD(c,s,al==='center'?x-w/2:al==='right'?x-w:x,y-z*.8,w,z);
+  c.textAlign=al||'left';c.lineJoin='round';if(halo!==false){c.lineWidth=5;c.strokeStyle=css('--nuc');c.strokeText(s,x,y);}c.fillStyle=col||css('--ink');c.fillText(s,x,y);}
+function lead(c,x1,y1,x2,y2,col){c.save();c.strokeStyle=col||css('--soft');c.lineWidth=1.4;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.fillStyle=col||css('--soft');c.beginPath();c.arc(x2,y2,2.6,0,7);c.fill();c.restore();}
+function arrowLine(c,a,b,col,lw,head){c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw||2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+  if(head!==false){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hs=7+lw;c.beginPath();c.moveTo(b[0]+ux*2,b[1]+uy*2);c.lineTo(b[0]-ux*hs-uy*hs*.6,b[1]-uy*hs+ux*hs*.6);c.lineTo(b[0]-ux*hs+uy*hs*.6,b[1]-uy*hs-ux*hs*.6);c.fill();}c.restore();}
+function banner(c,txt,x,y,bg,fg,sz){c.font=`800 ${sz||15}px Archivo,sans-serif`;const w=c.measureText(txt).width+22;AUD(c,'#'+txt,x-w/2,y-17,w,28);c.save();c.fillStyle=bg;c.shadowColor='rgba(20,30,50,.22)';c.shadowBlur=7;c.shadowOffsetY=2;c.beginPath();c.roundRect(x-w/2,y-17,w,28,9);c.fill();c.restore();c.fillStyle=fg;c.textAlign='center';c.fillText(txt,x,y+2);}
+function blob(c,x,y,rx,ry,sd,fill,a){if(a<=0)return;c.save();c.globalAlpha*=a;c.beginPath();const n=40;
+  for(let j=0;j<=n;j++){const t=j/n*Math.PI*2,r=1+0.06*Math.sin(t*3+sd)+0.04*Math.sin(t*7+sd*2);const px=x+Math.cos(t)*rx*r,py=y+Math.sin(t)*ry*r;j?c.lineTo(px,py):c.moveTo(px,py);}
+  c.closePath();c.save();c.shadowColor='rgba(20,30,50,.28)';c.shadowBlur=8;c.shadowOffsetY=3;c.fillStyle=fill;c.fill();c.restore();
+  c.save();c.clip();const g=c.createRadialGradient(x-rx*.38,y-ry*.48,0,x-rx*.1,y-ry*.15,Math.max(rx,ry)*1.3);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.5,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,0,0,.18)');c.fillStyle=g;c.fillRect(x-rx*1.5,y-ry*1.5,rx*3,ry*3);c.restore();
+  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.2;c.stroke();c.restore();}
+/* canvas sizing with a fixed virtual space */
+function makeView(cv,VW,VH,audName,rd){const c=cv.getContext('2d');c.__aud=audName;const v={cv,c,VW,VH,W:0,H:0,s:1,ox:0,oy:0,dpr:1};
+  v.size=()=>{v.dpr=Math.min(2,window.devicePixelRatio||1);v.W=cv.clientWidth;v.H=cv.clientHeight;cv.width=Math.max(1,v.W*v.dpr);cv.height=Math.max(1,v.H*v.dpr);v.s=Math.min(v.W/VW,v.H/VH);v.ox=(v.W-VW*v.s)/2;v.oy=(v.H-VH*v.s)/2;c.__dpr=v.dpr;};
+  v.begin=()=>{c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(v.dpr*v.s,0,0,v.dpr*v.s,v.dpr*v.ox,v.dpr*v.oy);};
+  v.toV=(ex,ey)=>{const r=cv.getBoundingClientRect();return[(ex-r.left-v.ox)/v.s,(ey-r.top-v.oy)/v.s];};
+  new ResizeObserver(()=>{v.size();v.dirty=true;if(rd)try{rd();}catch(e){}}).observe(cv);v.size();return v;}
+
+/* =============== the replication-fork scene =============== */
+const X0=80,YM=255,YT=150,YB=360,A=24,G=26,CURV=90,P=28,K0=2*Math.PI/115;
+function ph(x,st){if(x<=st.fx)return K0*(x-st.fx);const d=x-st.fx,L=170;return K0*(d+st.S*1.7*L*(1-Math.exp(-d/L)));}
+function oAt(x,st){if(st.rean){const d=st.fx-x;return d<95?st.o:st.o*cl(1-(d-95)/130);}return st.o;}
+function tY(x,st){const hx=YM-A*Math.cos(ph(x,st));if(x>=st.fx)return hx;const d=st.fx-x,t=cl(1-d/CURV),dv=YT+(YM-A-YT)*sm(t);return mix(hx,dv,oAt(x,st));}
+function yy(x,st){let tt=tY(x,st),bt=2*YM-tt,tn=tt+G,bn=bt-G;
+  if(st.hx>0||st.sep>0){const c=Math.cos(K0*x)*13;tt=mix(tt,YT+13-c,st.hx)-st.sep;tn=mix(tn,YT+13+c,st.hx)-st.sep;bn=mix(bn,YB-13-c,st.hx)+st.sep;bt=mix(bt,YB-13+c,st.hx)+st.sep;}
+  return[tt,tn,bn,bt];}
+function helixness(x,st){return x>=st.fx?1:1-oAt(x,st);}
+/* build coloured pieces of the two new strands */
+function newPieces(st){const T=[],B=[],tg=[],bg=[];
+  if(st.ffT!=null){T.push({a:-12,b:st.ffT,k:'dna'});}
+  else if(st.lead){const L=st.lead;
+    if(L.pr>0){const rep=L.rep||0;if(rep>0)T.push({a:X0,b:X0+P*rep,k:'dna'});if(L.pr>rep)T.push({a:X0+P*rep,b:X0+P*L.pr,k:'rna'});}
+    if(L.end>X0+P+.5)T.push({a:X0+P,b:L.end,k:'dna'});
+    if((L.rep||0)>=1&&!L.seal)tg.push(X0+P);}
+  if(st.ffB!=null){B.push({a:-12,b:st.ffB,k:'dna'});}
+  else st.frags.forEach((f,j)=>{if(f.pr<=0)return;const rep=f.rep||0;
+    if(rep>0)B.push({a:f.s-P*rep,b:f.s,k:'dna'});
+    if(f.pr>rep)B.push({a:f.s-P*f.pr,b:f.s-P*rep,k:'rna'});
+    if(f.e!=null&&f.e<f.s-P-.5)B.push({a:f.e,b:f.s-P,k:'dna'});
+    if(rep>=1&&!f.seal)bg.push(f.s-P);
+    const nx=st.frags[j+1];if(nx&&nx.e!=null&&nx.e<=f.s+.5&&rep===0)bg.push(f.s);});
+  return{T,B,tg,bg};}
+const covers=(arr,x)=>arr.some(p=>x>=p.a-1&&x<=p.b+1);
+function strokeRun(c,fn,a,b,col,w,backFn){if(b-a<.5)return;c.lineWidth=w;c.lineCap='butt';let run=[],bk=null;
+  const flush=()=>{if(run.length>1){c.strokeStyle=bk?rgba(col,.4):col;c.beginPath();run.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();}run=run.length?[run[run.length-1]]:[];};
+  for(let x=a;;x+=3){const xx=Math.min(x,b),y=fn(xx),k=backFn?backFn(xx):false;if(bk===null)bk=k;if(k!==bk){run.push([xx,y]);flush();bk=k;}run.push([xx,y]);if(xx>=b)break;}flush();}
+function strokePiece(c,fn,p,gaps,backFn){let a=p.a,b=p.b;gaps.forEach(g=>{if(Math.abs(g-a)<.8)a+=3;if(Math.abs(g-b)<.8)b-=3;});if(b<=a)return;
+  if(p.k==='rna'){strokeRun(c,fn,a,b,css('--rna'),8,backFn);c.save();c.setLineDash([2,4]);strokeRun(c,fn,a+2,b-2,'rgb(255,255,255)',2);c.restore();}
+  else strokeRun(c,fn,a,b,p.col||css('--new'),6.5,backFn);}
+function backFns(st){const H=st.hx>.5,s=x=>Math.sin(K0*x),sp=x=>Math.sin(ph(x,st));
+  return[x=>H?s(x)<0:helixness(x,st)>.5&&sp(x)<0, x=>H&&s(x)>0, x=>H&&s(x)<0, x=>H?s(x)>0:helixness(x,st)>.5&&sp(x)>0];}
+function drawScene(c,st,o){o=o||{};fno++;
+  const VW=1000,VH=520,[ttF,tnF,bnF,btF]=[0,1,2,3].map(i=>x=>yy(x,st)[i]);
+  /* rungs */
+  const np=newPieces(st);c.lineCap='round';
+  for(let x=-8;x<=1008;x+=13){const Y=yy(x,st),h=st.hx>0?0:helixness(x,st);
+    if(h>.02){c.strokeStyle=rgba(css('--rung'),h);c.lineWidth=3;c.beginPath();c.moveTo(x,Y[0]);c.lineTo(x,Y[3]);c.stroke();}
+    if(h<.98){const a=1-h;c.lineWidth=3;
+      if(covers(np.T,x)){c.strokeStyle=rgba(css('--rung'),a);c.beginPath();c.moveTo(x,Y[0]);c.lineTo(x,Y[1]);c.stroke();}
+      else if(x<st.fx-6){c.strokeStyle=rgba(css('--rung'),a*.9);c.beginPath();c.moveTo(x,Y[0]);c.lineTo(x,Y[0]+9);c.stroke();}
+      if(covers(np.B,x)){c.strokeStyle=rgba(css('--rung'),a);c.beginPath();c.moveTo(x,Y[2]);c.lineTo(x,Y[3]);c.stroke();}
+      else if(x<st.fx-6){c.strokeStyle=rgba(css('--rung'),a*.9);c.beginPath();c.moveTo(x,Y[3]);c.lineTo(x,Y[3]-9);c.stroke();}}}
+  /* topoisomerase cut: hide a short stretch of both strands */
+  /* templates */
+  const BF=backFns(st);strokeRun(c,ttF,-10,1010,css('--old'),6.5,BF[0]);strokeRun(c,btF,-10,1010,css('--old'),6.5,BF[3]);
+  if(st.cut>0){const x=st.fx+150;c.fillStyle=css('--nuc');c.fillRect(x-5,YM-A-8,10,2*A+16);}
+  /* new strands */
+  np.T.forEach(p=>strokePiece(c,tnF,p,np.tg,BF[1]));np.B.forEach(p=>strokePiece(c,bnF,p,np.bg,BF[2]));
+  if(st.err){const x=st.err.x;c.fillStyle='#c92a2a';c.globalAlpha=st.err.a;c.beginPath();c.arc(x,tnF(x),6,0,7);c.fill();c.globalAlpha=1;}
+  /* nick and seal markers */
+  (st.ringNicks?[...np.tg.map(x=>[x,tnF(x)]),...np.bg.map(x=>[x,bnF(x)])]:[]).forEach(([x,y])=>{c.strokeStyle='#c92a2a';c.lineWidth=2.5;c.beginPath();c.arc(x,y,11,0,7);c.stroke();});
+  (st.flash||[]).forEach(f=>{if(f.a<=0)return;c.save();c.globalAlpha=f.a;c.strokeStyle='#ffd43b';c.lineWidth=3;for(let k=0;k<8;k++){const an=k*Math.PI/4;c.beginPath();c.moveTo(f.x+Math.cos(an)*9,f.y+Math.sin(an)*9);c.lineTo(f.x+Math.cos(an)*17,f.y+Math.sin(an)*17);c.stroke();}c.restore();});
+  /* single-strand binding proteins */
+  if(st.ssb>0){const topFrom=Math.max(X0+6,...np.T.map(p=>p.b+(st.lead&&p.b>=st.lead.end-1&&st.enz.some(z=>z.id==='pol'&&z.tag==='L')?56:14))),botFrom=Math.max(X0+6,...np.B.map(p=>p.b+14));const until=st.fx-34;
+    c.save();c.globalAlpha=st.ssb;
+    for(let x=topFrom;x<until;x+=24){blob(c,x,ttF(x)-10,7.5,6.5,x,'#4dabf7',1);}
+    for(let x=botFrom;x<until;x+=24){blob(c,x,btF(x)+10,7.5,6.5,x+3,'#4dabf7',1);}
+    c.restore();}
+  /* enzymes */
+  (st.enz||[]).forEach(z=>{if(z.a<=0)return;if(z.ghost){c.save();c.globalAlpha=z.a*.9;c.setLineDash([5,4]);c.strokeStyle='#c92a2a';c.lineWidth=2;c.beginPath();c.ellipse(z.x,z.y,z.rx,z.ry,0,0,7);c.stroke();c.setLineDash([]);c.font='800 18px sans-serif';c.fillStyle='#c92a2a';c.textAlign='center';c.fillText('✕',z.x,z.y+6);c.restore();return;}
+    blob(c,z.x,z.y,z.rx,z.ry,z.sd||1,z.col,z.a);
+    if(z.hole){c.save();c.globalAlpha=z.a;c.fillStyle=rgba(css('--nuc'),.9);c.beginPath();c.ellipse(z.x,z.y,z.rx*.35,z.ry*.45,0,0,7);c.fill();c.restore();}});
+  /* the helicase ring sits around the strands: redraw the strands across it */
+  if(st.swivel>0){const x=st.fx+150;c.save();c.globalAlpha=st.swivel;c.strokeStyle='#5f3dc4';c.lineWidth=2.5;c.beginPath();c.ellipse(x,YM,40,12,0,Math.PI*1.1,Math.PI*1.9);c.stroke();arrowLine(c,[x+28,YM-9],[x+38,YM-4],'#5f3dc4',2.5);c.restore();}
+  /* fade the other fork's side */
+  if(st.fade>0){const g=c.createLinearGradient(0,0,X0+10,0);g.addColorStop(0,rgba(css('--nuc'),.82*st.fade));g.addColorStop(.75,rgba(css('--nuc'),.55*st.fade));g.addColorStop(1,rgba(css('--nuc'),0));c.fillStyle=g;c.fillRect(-20,0,X0+30,VH);}
+}
+/* nucleotide zoom panel */
+const BC={A:'#ff8787',T:'#ffd43b',G:'#69db7c',C:'#74c0fc'},CMP={A:'T',T:'A',G:'C',C:'G'};
+const TSEQ='TACGAGTC';
+function tile(c,x,y,b,a,bad,dy){c.save();c.globalAlpha*=a;c.fillStyle=BC[b];c.strokeStyle=bad?'#c92a2a':'rgba(0,0,0,.35)';c.lineWidth=bad?3:1.2;c.beginPath();c.roundRect(x-12,y-11,24,22,5);c.fill();c.stroke();c.fillStyle='#1d2a44';c.font='800 14px "Atkinson Hyperlegible",sans-serif';c.textAlign='center';c.fillText(b,x,y+5);c.restore();}
+function pball(c,x,y,a){if(a<=0)return;c.save();c.globalAlpha*=a;c.fillStyle='#f2c230';c.strokeStyle='#b07d00';c.lineWidth=1.3;c.beginPath();c.arc(x,y,8,0,7);c.fill();c.stroke();c.fillStyle='#4a3300';c.font='800 10px sans-serif';c.textAlign='center';c.fillText('P',x,y+3.5);c.restore();}
+function inset(c,mode,q,X){const x0=X,y0=12,w=400,h=124;c.save();c.fillStyle=css('--bg');c.strokeStyle=css('--ink');c.lineWidth=1.5;c.shadowColor='rgba(20,30,50,.2)';c.shadowBlur=10;c.beginPath();c.roundRect(x0,y0,w,h,10);c.fill();c.shadowColor='transparent';c.stroke();
+  label(c,mode==='add'?'Zoom: adding one nucleotide':'Zoom: proofreading',x0+10,y0+18,'left',css('--soft'),12.5,700,false);
+  const bx=i=>x0+52+i*42,ty=y0+44,ny=y0+96;
+  c.strokeStyle=css('--old');c.lineWidth=4;c.beginPath();c.moveTo(x0+30,ty-14);c.lineTo(x0+w-22,ty-14);c.stroke();
+  label(c,'3′',x0+14,ty-9,'left',css('--old'),13,800,false);label(c,'5′',x0+w-16,ty-9,'left',css('--old'),13,800,false);
+  for(let i=0;i<8;i++)tile(c,bx(i),ty,TSEQ[i],1);
+  const nDone=mode==='add'?4:5;
+  const endX=i=>bx(i)+21;
+  let grownTo=nDone-1;
+  // incoming / new tiles
+  const tiles=[];for(let i=0;i<nDone;i++)tiles.push({i,b:CMP[TSEQ[i]],x:bx(i),y:ny-24,a:1});
+  let ppi=null,lab3=null,badTile=null,note='';
+  if(mode==='add'){const i=4,b=CMP[TSEQ[i]];const f=E(q,.12,.5);const xx=mix(bx(i)+90,bx(i),f),yy0=mix(ny+6,ny-24,f);
+    tiles.push({i,b,x:xx,y:yy0,a:E(q,.05,.15)});
+    const joined=q>.56;if(joined)grownTo=i;
+    const pf=E(q,.58,.95);ppi={x:mix(bx(i)+14,bx(i)+70,pf),y:mix(ny-2,ny+8,pf),a:q<.58?E(q,.05,.15):1-E(q,.85,1),split:pf,tri:q<.58,ix:xx,iy:yy0};
+    note=q<.56?'pairs with the template':'joined to the 3′–OH';}
+  else{const i=5;const wrongIn=E(q,.08,.28),out=E(q,.42,.62),rightIn=E(q,.66,.86);
+    if(q<.62)tiles.push({i,b:'A',x:mix(bx(i)+80,bx(i)+3,wrongIn),y:mix(ny+4,ny-20,wrongIn)-out*30,a:E(q,.05,.12)*(1-out),bad:q>.3});
+    if(q>.64)tiles.push({i,b:'C',x:mix(bx(i)+80,bx(i),rightIn),y:mix(ny+4,ny-24,rightIn),a:E(q,.64,.7)});
+    if(q>.3&&q<.62)badTile=bx(i);if(q>.88)grownTo=i;else if(q>.28&&q<.45)grownTo=i;
+    note=q<.3?'a wrong base is added':q<.45?'mismatch detected: A cannot pair with G':q<.64?'the wrong nucleotide is removed':'the correct base (C) is added';}
+  // new backbone
+  c.strokeStyle=css('--new');c.lineWidth=4;c.beginPath();c.moveTo(x0+30,ny-10);c.lineTo(endX(grownTo),ny-10);c.stroke();
+  label(c,'5′',x0+14,ny-5,'left',css('--new'),13,800,false);
+  tiles.forEach(t=>{if(t.a<=0)return;
+    if(Math.abs(t.y-(ny-24))<3&&!t.bad){c.save();c.globalAlpha*=t.a;c.strokeStyle=css('--soft');c.setLineDash([2,3]);c.lineWidth=1.5;c.beginPath();c.moveTo(t.x,ty+11);c.lineTo(t.x,t.y-11);c.stroke();c.restore();}
+    tile(c,t.x,t.y,t.b,t.a,t.bad);});
+  if(ppi&&ppi.a>0){if(ppi.tri){pball(c,ppi.ix+14,ppi.iy+16,ppi.a);pball(c,ppi.ix+30,ppi.iy+16,ppi.a);pball(c,ppi.ix+46,ppi.iy+16,ppi.a);}
+    else{pball(c,ppi.x+6,ppi.y+6,ppi.a);pball(c,ppi.x+22,ppi.y+6,ppi.a);if(ppi.a>.5)label(c,'pyrophosphate',ppi.x+34,ppi.y+10,'left',css('--soft'),11.5,700,false);}}
+  if(badTile!=null){c.strokeStyle='#c92a2a';c.lineWidth=2;c.beginPath();c.arc(badTile,(ty+ny-24)/2+2,26,0,7);c.stroke();}
+  const ex=endX(grownTo);label(c,'3′–OH',ex+4,ny-4,'left',css('--new'),12.5,800,false);
+  if(note)label(c,note,x0+w-10,y0+18,'right',css('--ink'),12.5,700,false);
+  c.restore();}
+
+
+/* ---- molecule-level zoom: sugars with numbered carbons ---- */
+const DEG=Math.PI/180,NR=16;
+const vtx=(x,y,ang)=>[x+NR*Math.cos(ang*DEG),y+NR*Math.sin(ang*DEG)];
+function ntGeo(x,y){return{C1:vtx(x,y,-90),C2:vtx(x,y,-18),C3:vtx(x,y,54),C4:vtx(x,y,126),O:vtx(x,y,198),C5:[x-27,y+27],P1:[x-46,y+27],P2:[x-52,y+49],P3:[x-58,y+71]};}
+function pb(c,x,y,a,hi){if(a<=0)return;c.save();c.globalAlpha*=a;c.fillStyle='#f2c230';c.strokeStyle=hi?'#c92a2a':'#8a6300';c.lineWidth=hi?2.4:1.3;c.beginPath();c.arc(x,y,8.5,0,7);c.fill();c.stroke();c.fillStyle='#3d2a00';c.font='800 10px sans-serif';c.textAlign='center';c.fillText('P',x,y+3.5);c.restore();}
+function nt(c,x,y,o){const g=ntGeo(x,y),a=o.a==null?1:o.a;if(a<=0)return g;c.save();c.globalAlpha*=a;
+  // base
+  c.strokeStyle='#666';c.lineWidth=2;c.beginPath();c.moveTo(g.C1[0],g.C1[1]);c.lineTo(x,y-34);c.stroke();
+  c.fillStyle=BC[o.b];c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.2;c.beginPath();c.roundRect(x-13,y-56,26,22,5);c.fill();c.stroke();c.fillStyle='#1d2a44';c.font='800 14px "Atkinson Hyperlegible",sans-serif';c.textAlign='center';c.fillText(o.b,x,y-40);
+  // sugar ring
+  c.beginPath();[g.C1,g.C2,g.C3,g.C4,g.O].forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle='#f6e6b8';c.fill();c.strokeStyle='#7a5c1a';c.lineWidth=1.8;c.stroke();
+  c.fillStyle='#7a5c1a';c.font='700 9px sans-serif';c.fillText('O',g.O[0]+5,g.O[1]+3);
+  // 5' carbon and phosphates
+  c.strokeStyle='#7a5c1a';c.lineWidth=1.8;c.beginPath();c.moveTo(g.C4[0],g.C4[1]);c.lineTo(g.C5[0],g.C5[1]);c.lineTo(g.P1[0]+8,g.P1[1]);c.stroke();
+  const pp=o.pp||[0,0],pa=o.ppA==null?1:o.ppA;
+  if(o.tri&&pa>0){c.save();c.globalAlpha*=pa;c.strokeStyle='#8a6300';c.lineWidth=1.6;c.beginPath();c.moveTo(g.P1[0],g.P1[1]+8);c.lineTo(g.P2[0]+pp[0],g.P2[1]+pp[1]);c.lineTo(g.P3[0]+pp[0],g.P3[1]+pp[1]);c.stroke();pb(c,g.P2[0]+pp[0],g.P2[1]+pp[1],1);pb(c,g.P3[0]+pp[0],g.P3[1]+pp[1],1);c.restore();}
+  pb(c,g.P1[0],g.P1[1],1,o.hiP);
+  // carbon numbers: always show 3' and 5'
+  c.font='800 11px "Atkinson Hyperlegible",sans-serif';c.fillStyle='#b35f12';c.textAlign='center';c.fillText('5′',g.C5[0]+3,g.C5[1]+15);c.fillText('3′',g.C3[0]+2,g.C3[1]+15);
+  if(o.all){c.fillStyle='#7a6a4a';c.font='700 10px sans-serif';c.fillText('1′',g.C1[0]+10,g.C1[1]+2);c.fillText('2′',g.C2[0]+9,g.C2[1]+2);c.fillText('4′',g.C4[0]-9,g.C4[1]+4);}
+  if(o.oh){c.save();c.globalAlpha*=o.oh;c.strokeStyle='#c92a2a';c.lineWidth=1.8;c.beginPath();c.moveTo(g.C3[0],g.C3[1]);c.lineTo(g.C3[0]+16,g.C3[1]+6);c.stroke();c.fillStyle='#c92a2a';c.font='800 12px "Atkinson Hyperlegible",sans-serif';c.textAlign='left';c.fillText('OH',g.C3[0]+17,g.C3[1]+11);c.restore();}
+  c.restore();return g;}
+function bond(c,g0,g1,a,flash){if(a<=0)return;c.save();c.globalAlpha*=a;c.strokeStyle='#7a5c1a';c.lineWidth=1.8;c.beginPath();c.moveTo(g0.C3[0],g0.C3[1]);c.lineTo(g1.P1[0]+7,g1.P1[1]-3);c.stroke();
+  if(flash>0){c.globalAlpha=flash;c.strokeStyle='#ffd43b';c.lineWidth=2.5;const m=[(g0.C3[0]+g1.P1[0])/2,(g0.C3[1]+g1.P1[1])/2];for(let k=0;k<8;k++){const an=k*Math.PI/4;c.beginPath();c.moveTo(m[0]+Math.cos(an)*6,m[1]+Math.sin(an)*6);c.lineTo(m[0]+Math.cos(an)*12,m[1]+Math.sin(an)*12);c.stroke();}}c.restore();}
+function zoomBox(c,x0,y0,w,h,title){c.save();c.fillStyle='#ffffff';c.strokeStyle=css('--ink');c.lineWidth=1.5;c.shadowColor='rgba(20,30,50,.22)';c.shadowBlur=10;c.beginPath();c.roundRect(x0,y0,w,h,10);c.fill();c.shadowColor='transparent';c.stroke();c.restore();
+  c.save();c.fillStyle='#5a6680';c.font='700 12.5px "Atkinson Hyperlegible",sans-serif';c.textAlign='left';AUD(c,title,x0+10,y0+8,c.measureText(title).width,13);c.fillText(title,x0+10,y0+18);c.restore();}
+const ztxt=(c,s,x,y,al,col,sz)=>{c.save();c.font=`800 ${sz||12.5}px "Atkinson Hyperlegible",sans-serif`;const w=c.measureText(s).width;AUD(c,s,al==='center'?x-w/2:al==='right'?x-w:x,y-(sz||12.5)*.8,w,sz||12.5);c.textAlign=al||'left';c.fillStyle=col||'#1d2a44';c.fillText(s,x,y);c.restore();};
+/* step 5: two nucleotides join, one after the other, at the 3'-OH */
+function molZoom(c,q,x0,y0){const w=430,h=218;zoomBox(c,x0,y0,w,h,'Zoom: nucleotides join at the 3′–OH');
+  const y=y0+118,X=i=>x0+70+i*88,TB=['T','A','C','G'],NB=['A','T','G','C'];
+  // template strand along the top
+  c.save();c.strokeStyle='#2f4b7c';c.lineWidth=4;c.beginPath();c.moveTo(x0+30,y0+30);c.lineTo(x0+w-24,y0+30);c.stroke();c.restore();
+  ztxt(c,'3′',x0+14,y0+35,'left','#2f4b7c',14);ztxt(c,'5′',x0+w-18,y0+35,'left','#2f4b7c',14);ztxt(c,'template',x0+w-110,y0+18,'right','#5a6680',11);
+  TB.forEach((b,i)=>{const x=X(i);c.save();c.strokeStyle='#2f4b7c';c.lineWidth=2;c.beginPath();c.moveTo(x,y0+30);c.lineTo(x,y0+37);c.stroke();c.restore();c.save();c.fillStyle=BC[b];c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.2;c.beginPath();c.roundRect(x-13,y0+37,26,21,5);c.fill();c.stroke();c.fillStyle='#1d2a44';c.font='800 14px "Atkinson Hyperlegible",sans-serif';c.textAlign='center';c.fillText(b,x,y0+52);c.restore();});
+  const mv=(i,a,b)=>{const f=E(q,a,b);return[mix(X(i)+Math.min(150,x0+w-34-X(i)),X(i),f),mix(y+6,y,f),E(q,a-.02,a+.03)];};
+  const s2=mv(2,.16,.36),s3=mv(3,.56,.74);
+  const j2=E(q,.37,.42),j3=E(q,.75,.8);
+  const pp2=E(q,.43,.55),pp3=E(q,.81,.92);
+  const pair=(i,a)=>{if(a<=0)return;c.save();c.globalAlpha*=a;c.strokeStyle='#8a94a6';c.setLineDash([2,3]);c.lineWidth=1.5;c.beginPath();c.moveTo(X(i),y0+58);c.lineTo(X(i),y-56);c.stroke();c.restore();};
+  pair(0,1);pair(1,1);pair(2,j2);pair(3,j3);
+  const g0=nt(c,X(0),y,{b:NB[0]}),g1=nt(c,X(1),y,{b:NB[1],all:1,oh:1-j2});
+  bond(c,g0,g1,1,0);
+  const g2=nt(c,s2[0],s2[1],{b:NB[2],a:s2[2],tri:1,pp:[pp2*46,pp2*8],ppA:1-E(q,.5,.56),oh:j2*(1-j3),hiP:q>.3&&q<.43});
+  if(s2[2]>0)bond(c,g1,ntGeo(X(2),y),j2,j2*(1-E(q,.42,.47)));
+  const g3=nt(c,s3[0],s3[1],{b:NB[3],a:s3[2],tri:1,pp:[pp3*40,pp3*8],ppA:1-E(q,.88,.94),oh:j3,hiP:q>.7&&q<.8});
+  if(s3[2]>0)bond(c,ntGeo(X(2),y),ntGeo(X(3),y),j3,j3*(1-E(q,.8,.85)));
+  if(q>.44&&q<.56)ztxt(c,'pyrophosphate leaves',X(2)+22,y+52,'left','#8a6300',12);
+  if(q>.82&&q<.93)ztxt(c,'pyrophosphate leaves',X(3)-150,y+66,'left','#8a6300',12);
+  // ends + direction
+  ztxt(c,'5′ end',X(0)-46,y+64,'center','#b35f12',13);
+  const tipX=q<.42?X(1):q<.8?X(2):X(3);
+  if(q<.16)ztxt(c,'free 3′–OH: the only place a nucleotide can join',x0+w-10,y0+h-8,'right','#c92a2a',12.5);
+  else if(q<.88)ztxt(c,q<.42||(q>.56&&q<.8)?'its 5′ phosphate bonds to the 3′–OH':'the new nucleotide now has the free 3′–OH',x0+w-10,y0+h-8,'right','#1d2a44',12.5);
+  else{arrowLine(c,[x0+40,y0+h-14],[x0+w-150,y0+h-14],'#1f8a4c',2.5);ztxt(c,'grows 5′ → 3′',x0+w-140,y0+h-9,'left','#1f8a4c',14);}
+}
+/* step 6: why a strand only grows at its 3' end */
+function ruleZoom(c,q,x0,y0){const w=430,h=210;if(q<.08)return;c.save();c.globalAlpha=E(q,.08,.14);zoomBox(c,x0,y0,w,h,'Zoom: why a strand can only grow from its 3′ end');
+  const y=y0+112,X=i=>x0+190+i*84;
+  const g0=nt(c,X(0),y,{b:'G'}),g1=nt(c,X(1),y,{b:'A',oh:1-E(q,.3,.34)});bond(c,g0,g1,1,0);
+  ztxt(c,'5′ end',X(0)-46,y+64,'center','#b35f12',13);ztxt(c,'3′ end',X(1)+30,y+64,'center','#b35f12',13);
+  // a nucleotide joins at the 3' end
+  const f=E(q,.16,.3),xr=mix(X(2)+70,X(2),f),yr=mix(y+30,y,f),jr=E(q,.3,.34);
+  if(q>.14){nt(c,Math.min(xr,x0+w-30),yr,{b:'T',tri:1,pp:[E(q,.34,.44)*40,E(q,.34,.44)*20],ppA:1-E(q,.4,.46),oh:jr,a:E(q,.14,.18)});if(jr>0)bond(c,g1,ntGeo(X(2),y),jr,jr*(1-E(q,.34,.38)));}
+  if(q>.3)ztxt(c,'✓ joins the 3′–OH',X(2)-10,y0+38,'center','#1f8a4c',13.5);
+  // a nucleotide tries the 5' end and fails
+  const fl=E(q,.4,.5),bk=E(q,.56,.64),xl=mix(X(0)-112,X(0)-90,fl)-bk*14,yl=y;
+  if(q>.38){const a=E(q,.38,.42);nt(c,xl,yl,{b:'C',tri:1,a});
+    if(q>.5){c.save();c.globalAlpha=a;c.strokeStyle='#c92a2a';c.lineWidth=3;const mx=(xl+X(0)-46)/2+6,my=y+12;c.beginPath();c.moveTo(mx-7,my-7);c.lineTo(mx+7,my+7);c.moveTo(mx+7,my-7);c.lineTo(mx-7,my+7);c.stroke();c.restore();ztxt(c,'✕ no 3′–OH at the 5′ end',X(0)-60,y0+38,'center','#c92a2a',13.5);}}
+  if(q>.64)ztxt(c,'So new DNA can only be added at the 3′ end.',x0+w/2,y0+h-10,'center','#1d2a44',13.5);
+  c.restore();}
+/* =============== timeline of the main animation =============== */
+const FR=[{s:230},{s:430},{s:630}];
+function enzyme(id,x,y,a,extra){const D={hel:{rx:22,ry:34,col:'#e6a700',hole:1,sd:2},topo:{rx:24,ry:30,col:'#7b5cc4',sd:3},prim:{rx:19,ry:14,col:'#e64980',sd:5},pol:{rx:30,ry:21,col:'#f08c00',sd:7},rep:{rx:22,ry:16,col:'#d9a54a',sd:9},lig:{rx:21,ry:16,col:'#0ca678',sd:11}}[id];return Object.assign({id,x,y,a},D,extra||{});}
+function stateAt(T){const st={T,fx:X0,o:0,S:0,lead:null,frags:[],enz:[],ssb:0,hx:0,sep:0,cut:0,swivel:0,fade:1,flash:[]};
+  const fade12=1-E(T,12.1,12.3);
+  st.fx=X0+250*E(T,1.15,1.95)+200*E(T,6.1,6.9)+190*E(T,8.4,8.65)+430*E(T,12.1,12.5);
+  st.o=E(T,1.0,1.15);
+  st.S=1*E(T,1.2,1.95)-.9*E(T,2.3,2.85);
+  st.cut=T>2.32&&T<2.8?1:0;st.swivel=E(T,2.3,2.4)*(1-E(T,2.75,2.85));
+  if(T>=4.1){const le=X0+P+42*E(T,5.15,5.9)+285*E(T,6.1,6.9)+190*E(T,8.4,8.65);
+    st.lead={pr:Ln(T,4.1,4.35),end:le,rep:Ln(T,10.05,10.3),seal:T>=11.2};}
+  const fr=[{pr:Ln(T,4.5,4.8),e:202-122*E(T,7.15,7.85),rep:Ln(T,10.4,10.65),seal:T>=11.52},
+            {pr:Ln(T,8.0,8.1),e:402-172*E(T,8.12,8.4),rep:Ln(T,10.7,10.95),seal:T>=11.82},
+            {pr:Ln(T,8.67,8.75),e:602-172*E(T,8.77,8.98),rep:0,seal:false}];
+  st.frags=FR.map((f,j)=>Object.assign({s:f.s},fr[j]));
+  if(T>=12.1){st.ffT=st.fx-95;st.ffB=st.fx-95;}
+  st.ssb=E(T,3.0,3.5)*fade12;st.fade=1-E(T,12.2,12.5);
+  st.sep=34*E(T,12.55,12.85);st.hx=E(T,12.6,12.95);
+  const Z=st.enz;
+  Z.push(enzyme('hel',st.fx+2,YM,E(T,.85,1.0)*fade12));
+  Z.push(enzyme('topo',st.fx+150,YM-60*(1-E(T,2.0,2.2)),E(T,2.0,2.2)*fade12));
+  // primase visits
+  const pv=[[4.0,4.38,X0+14,YT+G/2],[4.42,4.85,FR[0].s-14,YB-G/2],[7.95,8.12,FR[1].s-14,YB-G/2],[8.62,8.78,FR[2].s-14,YB-G/2]];
+  pv.forEach(([a,b,x,y])=>{const al=E(T,a,a+.06)*(1-E(T,b-.04,b));if(al>0)Z.push(enzyme('prim',x,y,al));});
+  if(T>=5)Z.push(enzyme('pol',(st.lead?st.lead.end:X0+P)+18,YT+G/2,E(T,5.0,5.15)*fade12,{tag:'L'}));
+  const gv=[[7.05,7.9,0],[8.1,8.44,1],[8.76,9.0,2]];
+  gv.forEach(([a,b,j])=>{const al=E(T,a,a+.06)*(1-E(T,b-.04,b));if(al>0)Z.push(enzyme('pol',st.frags[j].e-18,YB-G/2,al,{tag:'G'}));});
+  const rv=[[10.0,10.34,'t'],[10.36,10.68,0],[10.68,10.99,1]];
+  rv.forEach(([a,b,j])=>{const al=E(T,a,a+.05)*(1-E(T,b-.04,b));if(al<=0)return;
+    if(j==='t')Z.push(enzyme('rep',X0+P*st.lead.rep-6,YT+G/2,al));else{const f=st.frags[j];Z.push(enzyme('rep',f.s-P*f.rep+6,YB-G/2,al));}});
+  const lv=[[11.0,11.3,X0+P,YT+G/2,11.2],[11.32,11.62,FR[0].s-P,YB-G/2,11.52],[11.62,11.94,FR[1].s-P,YB-G/2,11.82]];
+  lv.forEach(([a,b,x,y,sAt])=>{const al=E(T,a,a+.06)*(1-E(T,b-.05,b));if(al>0)Z.push(enzyme('lig',x,y,al));const fa=T>=sAt?1-Ln(T,sAt,sAt+.12):0;if(fa>0)st.flash.push({x,y:y===YT+G/2?YT+G:YB-G,a:fa});});
+  if(T>9.28&&T<9.62)st.err={x:st.lead.end-2,a:E(T,9.28,9.32)*(1-E(T,9.55,9.62))};
+  return st;}
+/* -------- labels for each step -------- */
+function stepLabels(c,st,i,q){const ink=css('--ink'),soft=css('--soft'),T=st.T;const Y=x=>yy(x,st);
+  const enzLab=(id,txt,dx,dy,al)=>{const z=st.enz.find(e=>e.id===id&&e.a>.5);if(!z)return;lead(c,z.x+dx*.45,z.y+dy*.45+(dy>0?6:-6),z.x+(dx>0?z.rx*.5:dx<0?-z.rx*.5:0),z.y+(dy>0?z.ry*.7:-z.ry*.7));label(c,txt,z.x+dx,z.y+dy,al||'center',ink,15);};
+  if(i===0){label(c,'5′',992,YM-A-12,'right',css('--old'),17,800);label(c,'3′',992,YM+A+26,'right',css('--old'),17,800);
+    c.save();c.setLineDash([5,4]);c.strokeStyle=css('--gold');c.lineWidth=2;c.beginPath();c.moveTo(X0+40,YM-60);c.lineTo(X0+40,YM+60);c.stroke();c.restore();
+    label(c,'Origin of replication',X0+40,YM-72,'center',ink,15);
+    const xb=612,y0=Y(xb)[0];lead(c,560,180,xb,y0);label(c,'Sugar-phosphate backbone',560,172,'center',ink,15);
+    lead(c,770,338,780,YM+6);label(c,'Base pairs (hydrogen bonds)',770,352,'center',ink,15);
+    arrowLine(c,[440,YM-66],[330,YM-66],css('--old'),2.5);label(c,'5′ → 3′',385,YM-76,'center',soft,14);
+    arrowLine(c,[330,YM+66],[440,YM+66],css('--old'),2.5);label(c,'5′ → 3′',385,YM+88,'center',soft,14);
+    label(c,'The two strands run in opposite directions: antiparallel',500,470,'center',soft,15);}
+  if(i>=1&&i<=11&&st.o>.5){label(c,'3′',14,YT-12,'left',css('--old'),17,800);label(c,'5′',14,YB+28,'left',css('--old'),17,800);label(c,'◀ other fork',46,YM+5,'center',soft,13);}
+  if(i>=1&&i<=11)enzLab('hel','Helicase',0,-56);
+  if(i===1){if(q>.25&&q<.95&&st.fx>240)label(c,'H-bonds break',st.fx-72,YM+5,'center',css('--rna'),14);
+    if(st.S>.3){const a=st.fx+70,b=Math.min(990,st.fx+300);c.save();c.globalAlpha=cl((st.S-.3)/.4);c.strokeStyle=soft;c.lineWidth=1.5;c.beginPath();c.moveTo(a,YM-42);c.lineTo(a,YM-48);c.lineTo(b,YM-48);c.lineTo(b,YM-42);c.stroke();label(c,'twist builds up here',(a+b)/2,YM-56,'center',ink,14);c.restore();}
+    if(q>.12&&q<.9)banner(c,'fork moves →',st.fx+80,YM+66,css('--gold'),'#1d2a44',14);}
+  if(i>=2&&i<=11)enzLab('topo','Topoisomerase',0,64);
+  if(i===2){if(st.cut)label(c,'cut → swivel → rejoin',st.fx+150,YM+88,'center',soft,13.5);if(q>.8)label(c,'relaxed',st.fx+300,YM-44,'center',css('--acc'),14);else if(q<.3){const a=st.fx+70,b=Math.min(990,st.fx+300);label(c,'overwound',(a+b)/2,YM-50,'center',css('--rna'),14);}}
+  if(i===3){lead(c,150,YB+38,166,YB+12);label(c,'Single-strand binding proteins',150,YB+56,'center',ink,15);label(c,'keep the strands from re-annealing',150,YB+76,'center',soft,13.5);}
+  if(i>=4&&i<=11){/* legend */const lx=14,ly=482;c.save();c.lineWidth=6.5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+26,ly);c.stroke();label(c,'old (template)',lx+32,ly+5,'left',soft,13);
+    c.strokeStyle=css('--new');c.beginPath();c.moveTo(lx+140,ly);c.lineTo(lx+166,ly);c.stroke();label(c,'new DNA',lx+172,ly+5,'left',soft,13);
+    c.strokeStyle=css('--rna');c.lineWidth=8;c.beginPath();c.moveTo(lx+252,ly);c.lineTo(lx+278,ly);c.stroke();label(c,'RNA primer',lx+284,ly+5,'left',soft,13);c.restore();}
+  if(i===4){const pz=st.enz.find(e=>e.id==='prim'&&e.a>.5);if(pz){if(pz.y<YM){lead(c,pz.x+40,YT-30,pz.x+6,pz.y-12);label(c,'Primase',pz.x+40,YT-36,'center',ink,15);}else{lead(c,pz.x+10,YB+40,pz.x,pz.y+12);label(c,'Primase',pz.x+10,YB+58,'center',ink,15);}}
+    if(st.lead&&st.lead.pr>.9){label(c,'RNA primer',X0+20,YT+G+30,'center',css('--rna'),14);}
+    if(st.frags[0].pr>.9){label(c,'RNA primer',FR[0].s-14,YB-G-18,'center',css('--rna'),14);}}
+  if(i>=5&&i<=9){const z=st.enz.find(e=>e.id==='pol'&&e.tag==='L'&&e.a>.5);if(z){lead(c,z.x,YT-30,z.x,z.y-z.ry+2);label(c,'DNA polymerase',z.x,YT-38,'center',ink,15);}}
+  if(i===5){label(c,'new DNA grows 5′→3′ →',X0+P+10,YT+G+52,'left',css('--new'),14);}
+  if(i===6||i===8){const L=st.lead;if(L&&L.end>X0+120){arrowLine(c,[L.end-60,YT+G+22],[L.end-20,YT+G+22],css('--new'),2.5);label(c,'Leading strand: continuous, toward the fork',Math.max(300,(X0+L.end)/2-40),YT+G+40,'center',css('--new'),15);}}
+  if(i>=7&&i<=8){const z=st.enz.find(e=>e.id==='pol'&&e.tag==='G'&&e.a>.5);if(z){lead(c,z.x,YB+34,z.x,z.y+z.ry-2);label(c,'DNA polymerase',z.x,YB+52,'center',ink,15);}}
+  if(i>=6&&i<=8){const L=st.lead;if(L&&L.end>X0+60){label(c,'5′',X0+10,YT+G+21,'center',css('--new'),14,800);label(c,'3′',L.end-4,YT+G+21,'center',css('--new'),14,800);}
+    st.frags.forEach((f,j)=>{if(f.pr<.9||f.e==null||f.e>f.s-P-20)return;label(c,'5′',f.s-6,YB-G-9,'center',css('--lag'),13,800);label(c,'3′',f.e+8,YB-G-9,'center',css('--lag'),13,800);});
+    const tip=(t,x,y)=>{label(c,t,x,y,'left',css('--soft'),13);};
+    tip('top template: 5′ end points toward the fork →',X0-60,30);tip('bottom template: 5′ end points away from the fork ←',X0-60,YB+92);}
+  if(i===7){const f=st.frags[0];if(f.e<190){arrowLine(c,[f.e+60,YB-G-22],[f.e+20,YB-G-22],css('--new'),2.5);label(c,'Lagging strand: built away from the fork',300,YB-G-40,'center',css('--new'),15);}}
+  if(i===8){const pz=st.enz.find(e=>e.id==='prim'&&e.a>.5);if(pz){lead(c,pz.x+26,YB+38,pz.x,pz.y+12);label(c,'Primase',pz.x+26,YB+56,'center',ink,15);}
+    st.frags.forEach((f,j)=>{const prev=j?FR[j-1].s:X0;if(f.e!=null&&f.e<=prev+4)label(c,`Okazaki fragment ${j+1}`,(prev+f.s)/2,YB-G-30,'center',css('--lag'),14);});}
+  if(i===9&&q>.25&&q<.65){const x=st.lead.end;lead(c,x-40,YT+G+40,x-4,YT+G+6,'#c92a2a');label(c,'mismatch',x-40,YT+G+56,'center','#c92a2a',14);}
+  if(i===10||i===11){const np=newPieces(st);
+    np.tg.forEach(x=>{lead(c,x+30,YT+G+38,x,YT+G+5);label(c,'nick',x+30,YT+G+54,'center',css('--rna'),14);});
+    np.bg.forEach(x=>{lead(c,x-26,YB-G-34,x,YB-G-5);label(c,'nick',x-26,YB-G-40,'center',css('--rna'),14);});
+    if(i===10){const z=st.enz.find(e=>e.id==='rep'&&e.a>.5);if(z){const up=z.y<YM;lead(c,z.x,up?YT-30:YB+34,z.x,up?z.y-z.ry+2:z.y+z.ry-2);label(c,'DNA polymerase (replaces primer)',z.x+(up?60:0),up?YT-38:YB+52,'center',ink,15);}
+      if(q>.9)label(c,'newest primer',FR[2].s-14,YB-G-22,'center',css('--rna'),14);}
+    if(i===11){const z=st.enz.find(e=>e.id==='lig'&&e.a>.5);if(z){const up=z.y<YM;lead(c,z.x,up?YT-30:YB+34,z.x,up?z.y-z.ry+2:z.y+z.ry-2);label(c,'DNA ligase',z.x,up?YT-38:YB+52,'center',ink,15);}}}
+  if(i===12&&T>12.6){const a=cl((T-12.6)/.25);c.save();c.globalAlpha=a;
+    const yT=yy(940,st);label(c,'old',960,yT[0]-14,'center',css('--old'),15,800);label(c,'new',960,yT[1]+24,'center',css('--new'),15,800);
+    label(c,'new',960,yT[2]-14,'center',css('--new'),15,800);label(c,'old',960,yT[3]+24,'center',css('--old'),15,800);
+    banner(c,'Copy 1',70,YT+13-34-40,css('--btn'),css('--btnink'),15);banner(c,'Copy 2',70,YB-13+34+40,css('--btn'),css('--btnink'),15);
+    banner(c,'Semiconservative: each copy = 1 old strand + 1 new strand',500,YM+4,css('--gold'),'#1d2a44',16);c.restore();}
+}
+/* the animation has one extra teaching step (6) that pauses the scene at the end of step 5 */
+const sceneI=i=>i>6?i-1:i;
+const sceneT=(i,q)=>i<6?i+q:i===6?6:i-1+q;
+function ruleOverlay(c,st,q){const ink=css('--ink'),soft=css('--soft'),gold='#b8860b',a1=E(q,.02,.14),a2=E(q,.3,.42),a3=E(q,.58,.7);
+  const grow=css('--new'),lagc=css('--lag');
+  /* ① template 5′ ends */
+  c.save();c.globalAlpha=a1;
+  arrowLine(c,[X0+40,62],[X0+250,62],css('--old'),3.5);label(c,'3′',X0+22,68,'center',css('--old'),17,800);label(c,'5′ end →',X0+262,68,'left',css('--old'),17,800);label(c,'top template',X0+145,50,'center',soft,13);
+  arrowLine(c,[X0+250,YB+74],[X0+40,YB+74],css('--old'),3.5);label(c,'3′',X0+268,YB+80,'center',css('--old'),17,800);label(c,'← 5′ end',X0+28,YB+80,'right',css('--old'),17,800);label(c,'bottom template',X0+145,YB+62,'center',soft,13);
+  c.restore();
+  if(a1>.5&&q<.3)banner(c,'fork moves →',st.fx+90,YM-52,css('--gold'),'#1d2a44',14);
+  /* ② growth direction = toward the template's 5′ end */
+  c.save();c.globalAlpha=a2;arrowLine(c,[X0+70,YT+G+30],[X0+170,YT+G+30],grow,3.5);arrowLine(c,[X0+180,YB-G-30],[X0+80,YB-G-30],lagc,3.5);
+  c.globalAlpha=a2*(1-a3);label(c,'grows toward 5′ end',X0+120,YT+G+52,'center',grow,13.5,800);label(c,'grows toward 5′ end',X0+130,YB-G-44,'center',lagc,13.5,800);c.restore();
+  /* ③ compare with the fork */
+  if(a3>0){c.save();c.globalAlpha=a3;banner(c,'→ same way as fork: LEADING',X0+112,YT+G+54,css('--new'),'#fff',14);banner(c,'← opposite fork: LAGGING',X0+112,YB-G-46,css('--lag'),'#fff',14);c.restore();}
+  /* rule card */
+  const x0=560,y0=330,w=420;c.save();c.fillStyle=css('--bg');c.strokeStyle=css('--gold');c.lineWidth=2.5;c.beginPath();c.roundRect(x0,y0,w,108,12);c.fill();c.stroke();c.restore();
+  label(c,'THE RULE',x0+14,y0+22,'left',gold,12.5,800,false);
+  [['① Find the template’s 5′ end.',a1],['② The new strand grows toward it (5′→3′).',a2],['③ Fork goes that way too? Leading. If not, lagging.',a3]].forEach(([t,a],k)=>{c.save();c.globalAlpha=.25+.75*a;label(c,t,x0+14,y0+48+k*24,'left',ink,15.5,700,false);c.restore();});}
+function stepSpots(){return[];}
+
+/* =============== STEP-BY-STEP controller =============== */
+const GROUPS=[{n:'Start',c:'#8a94a6',s:[0]},{n:'Initiation',c:'#e6a700',s:[1,2,3]},{n:'Elongation',c:'#1f8a4c',s:[4,5,6,7,8,9,10]},{n:'Termination',c:'#7b5cc4',s:[11,12,13]}];
+const STEPS=[
+ {t:'The parent DNA',d:7,s:'This is one stretch of a chromosome at the start of S phase. Two strands are held together by hydrogen bonds between paired bases (A with T, G with C). The strands are antiparallel: they run in opposite directions. Copying starts at an origin of replication.',l:'Recall: each nucleotide has a 3′ carbon with an –OH group. That 3′–OH is where new nucleotides get attached.',m:'One chromosome, before copying. Copying starts at the origin.'},
+ {t:'Helicase opens the fork',d:9,s:'Helicase breaks the hydrogen bonds between paired bases and pulls the two template strands apart, forming a Y-shaped replication fork. As helicase unwinds, the fork moves forward, and the DNA ahead of it gets twisted tighter (supercoiled).',l:'Replication happens in both directions: a second fork is moving the other way from the origin, off the left edge.',m:'A bubble opens at the origin. Two forks move apart; we follow the right one.'},
+ {t:'Topoisomerase relieves the twist',d:8,s:'Topoisomerase works in front of the fork. It cuts the DNA backbone, lets the DNA swivel to release the extra twist, then rejoins the cut. Without it, the DNA ahead would wind so tightly that helicase could not keep unwinding.',l:'Topoisomerase works ahead of the fork the whole time. It is shown after helicase so you can see the problem it solves.',m:'Topoisomerase works just ahead of the fork.'},
+ {t:'Single-strand binding proteins',d:7,s:'Separated strands would pair right back up (re-anneal). Single-strand binding proteins coat the exposed strands and hold them apart, so their bases stay open to be read as templates.',l:'',m:'Behind the fork, two single strands are exposed.'},
+ {t:'Primase lays RNA primers',d:9,s:'DNA polymerase cannot start a new strand from nothing. Primase builds a short RNA primer that pairs with the template, giving DNA polymerase a 3′ end to build on. The top template gets one primer at the origin. The bottom template gets its first primer near the fork.',l:'Primers are RNA, not DNA. They will be removed later.',m:'Each template now has a starting point.'},
+ {t:'DNA polymerase adds nucleotides',d:17,s:'DNA polymerase reads the template 3′→5′ and adds matching nucleotides to the free 3′–OH end of the new strand, joining each one by dehydration synthesis. Because nucleotides are only ever added at the 3′ end, every new strand grows 5′→3′.',l:'In the zoom, find the 3′ and 5′ carbons on each sugar. Each new nucleotide’s 5′ phosphate bonds to the 3′–OH of the last one. It arrives with three phosphates; two leave as pyrophosphate, supplying the energy.',m:'Building begins on the top template.'},
+ {t:'The 5′→3′ rule decides leading vs. lagging',d:17,s:'Nucleotides are only ever added to a 3′–OH end, so every new strand grows 5′→3′. Because the new strand is antiparallel to its template, it always grows toward the template’s 5′ end. Top template: its 5′ end points toward the fork, so its new strand grows toward the fork (leading). Bottom template: its 5′ end points away from the fork, so its new strand must grow away from the fork (lagging).',l:'The shortcut: ① find the template’s 5′ end. ② The new strand grows toward it. ③ Same way the fork moves = leading. Opposite = lagging.',m:'Same fork, paused: which way can each new strand grow?'},
+ {t:'Leading strand: continuous',d:9,s:'On the top template, growing 5′→3′ means growing toward the fork. As helicase keeps opening the DNA, DNA polymerase simply follows it. This leading strand is built continuously from just one primer.',l:'',m:'The fork keeps moving to the right.'},
+ {t:'Lagging strand: built away from the fork',d:9,s:'The bottom template runs the opposite way. Here, growing 5′→3′ means moving away from the fork. DNA polymerase extends the bottom primer away from the fork until it runs out of template.',l:'Same rule, opposite direction: both new strands grow 5′→3′. The templates are antiparallel, so the two polymerases travel in opposite directions.',m:'The bottom template is copied in the other direction.'},
+ {t:'Okazaki fragments',d:16,s:'As the fork opens more template, primase lays a new primer near the fork, and DNA polymerase builds another piece away from the fork until it reaches the previous primer. So the lagging strand is made discontinuously, in short pieces called Okazaki fragments.',l:'Count them: the leading strand used 1 primer. The lagging strand needs a new primer for every fragment.',m:'The fork moves on; new fragments start near it.'},
+ {t:'Proofreading',d:10,s:'DNA polymerase checks each new base pair. Here it adds a wrong base (A across from G). It detects the mismatch, removes the wrong nucleotide, and adds the correct one (C). Errors that are missed and never repaired become mutations.',l:'More on mutations later in the unit.',m:'Proofreading happens right at the growing 3′ end.'},
+ {t:'Primers removed and replaced',d:10,s:'The RNA primers are removed. A different DNA polymerase takes out each primer and replaces it with DNA nucleotides, building from the 3′ end of the neighboring piece. This leaves a nick: a break in the sugar-phosphate backbone between two pieces of DNA.',l:'The newest primer, near the fork, waits until the next Okazaki fragment reaches it.',m:'Finishing work happens behind the fork.'},
+ {t:'Ligase seals the nicks',d:9,s:'DNA ligase forms the missing bond in the sugar-phosphate backbone at each nick, joining the Okazaki fragments into one continuous strand.',l:'Ligase seals the gaps left between pieces. DNA polymerase is what fills in the nucleotides.',m:'Pieces become one continuous strand.'},
+ {t:'Two copies: semiconservative',d:11,s:'Fast-forward: the forks finish copying. The result is two DNA molecules with identical base sequences. Each keeps one strand from the original molecule (old) and one newly made strand (new). That is why replication is called semiconservative.',l:'In mitosis, the two copies are separated so each new cell gets one.',m:'Copying is finished: two identical DNA molecules.'}];
+const PRED={6:{q:'The bottom template’s 5′ end points away from the fork. New DNA grows toward the template’s 5′ end. Which way will the bottom new strand grow?',o:['Toward the fork','Away from the fork','It cannot grow at all'],a:1,why:'It grows toward the template’s 5′ end, which points away from the fork. That is what makes it the lagging strand.'},1:{q:'Helicase is about to unwind the twisted double helix. What will happen to the DNA just ahead of the fork?',o:['It will twist even tighter','It will unwind by itself','It will fall apart into single strands'],a:0,why:'Unwinding one part of a twisted rope makes the part ahead twist tighter. Topoisomerase handles this.'},
+ 8:{q:'DNA polymerase can only build 5′→3′. On the bottom template, which way must it build?',o:['Toward the fork','Away from the fork','Either way'],a:1,why:'The bottom template is antiparallel to the top one, so 5′→3′ points away from the fork there.'},
+ 13:{q:'When copying is finished, what will each DNA molecule be made of?',o:['Two new strands','One old strand and one new strand','A mix of old and new pieces in each strand'],a:1,why:'Each old strand served as a template for one new strand.'}};
+const ENZ=[['Helicase','breaks H-bonds',1],['Topoisomerase','relieves the twist',2],['SSBs','hold strands apart',3],['Primase','lays RNA primers',4],['DNA polymerase','builds 5′→3′, proofreads',5],['Ligase','seals nicks',11]];
+const view=makeView($('cv'),1000,520,'main');
+let cur=0,q=0,playing=false,doneSteps=new Set(store.get('done',[]));
+const stepsEl=$('steps');
+GROUPS.forEach(g=>{const d=document.createElement('div');d.className='grp';d.innerHTML=`<small>${g.n}</small><div></div>`;g.s.forEach(i=>{const b=document.createElement('button');b.type='button';b.className='st';b.style.setProperty('--pc',g.c);b.innerHTML=`${i}<i></i>`;b.setAttribute('aria-label',`Step ${i}: ${STEPS[i].t}`);b.onclick=()=>{go(i,true);};d.lastChild.appendChild(b);STEPS[i].btn=b;STEPS[i].g=g;});stepsEl.appendChild(d);});
+$('enzL').innerHTML=ENZ.map(([n,s])=>`<li><span class="box">✓</span><span><b>${n}</b> <small>${s}</small></span></li>`).join('');
+function caption(){const S=STEPS[cur];$('phs').textContent=S.g.n;$('phs').style.setProperty('--pc',S.g.c);$('cnt').textContent=`Step ${cur} of ${STEPS.length-1}`;$('ttl').textContent=S.t;$('say').textContent=S.s;$('lnk').textContent=S.l;$('mapTxt').textContent=S.m;
+  STEPS.forEach((s,i)=>{s.btn.classList.toggle('on',i===cur);s.btn.classList.toggle('done',doneSteps.has(i));});}
+function sideUpdate(T){const lis=$('enzL').children;ENZ.forEach(([n,s,at],j)=>{const d=T>=at+0.25;if(d&&!lis[j].classList.contains('done')){lis[j].classList.add('done','new');setTimeout(()=>lis[j].classList.remove('new'),800);}if(!d)lis[j].classList.remove('done');});
+  const st=stateAt(T);const pr=(st.lead&&st.lead.pr>.9?1:0)+st.frags.filter(f=>f.pr>.9).length;const fr=st.frags.filter((f,j)=>f.e<=(j?FR[j-1].s:X0)+4).length;const rp=(st.lead&&st.lead.rep>=1?1:0)+st.frags.filter(f=>f.rep>=1).length;const sl=(st.lead&&st.lead.seal?1:0)+st.frags.filter(f=>f.seal).length;
+  const done=T>=12.4;
+  $('tally').innerHTML=`<span><span class="dot" style="background:var(--rna)"></span>RNA primers laid<b>${done?'all':pr}</b></span><span><span class="dot" style="background:var(--new)"></span>Okazaki fragments<b>${done?'all':fr}</b></span><span>Primers replaced<b>${done?'all':rp}</b></span><span>Nicks sealed<b>${done?'all':sl}</b></span>`;
+  // map
+  const u=cl((st.fx-X0)/920)*125,m=$('msvg');const old=getComputedStyle(document.body).getPropertyValue('color');
+  if(T>=12.5){m.innerHTML=`<line x1="20" y1="44" x2="280" y2="44" stroke="var(--old)" stroke-width="4"/><line x1="20" y1="50" x2="280" y2="50" stroke="var(--new)" stroke-width="4"/><line x1="20" y1="76" x2="280" y2="76" stroke="var(--new)" stroke-width="4"/><line x1="20" y1="82" x2="280" y2="82" stroke="var(--old)" stroke-width="4"/><text x="150" y="108" text-anchor="middle" font-size="12" fill="var(--soft)">two identical copies</text>`;return;}
+  const xl=150-u,xr=150+u,bub=u>1?`<path d="M${xl} 60 Q${xl+8} 44 ${xl+16} 44 L${xr-16} 44 Q${xr-8} 44 ${xr} 60 Q${xr-8} 76 ${xr-16} 76 L${xl+16} 76 Q${xl+8} 76 ${xl} 60Z" fill="none" stroke="var(--old)" stroke-width="3.5"/>`:'';
+  m.innerHTML=`<line x1="10" y1="${u>1?57:58}" x2="${u>1?xl:290}" y2="${u>1?57:58}" stroke="var(--old)" stroke-width="3"/><line x1="10" y1="62" x2="${u>1?xl:290}" y2="62" stroke="var(--old)" stroke-width="3"/>${u>1?`<line x1="${xr}" y1="57" x2="290" y2="57" stroke="var(--old)" stroke-width="3"/><line x1="${xr}" y1="62" x2="290" y2="62" stroke="var(--old)" stroke-width="3"/>`:''}${bub}
+   <line x1="150" y1="30" x2="150" y2="90" stroke="var(--gold)" stroke-dasharray="3 3" stroke-width="1.5"/><text x="150" y="104" text-anchor="middle" font-size="11" fill="var(--soft)">origin</text>
+   ${u>1?`<text x="${xl-6}" y="38" text-anchor="end" font-size="11" fill="var(--soft)">◀ fork</text><rect x="${xr-20}" y="28" width="40" height="64" rx="6" fill="none" stroke="var(--gold)" stroke-width="2.5"/><text x="${Math.min(268,xr+24)}" y="38" font-size="11" fill="var(--ink)" font-weight="700">shown</text>`:`<rect x="128" y="34" width="44" height="52" rx="6" fill="none" stroke="var(--gold)" stroke-width="2.5"/>`}`;}
+function render(){const T=sceneT(cur,q);if(!view.W)return;view.begin();const c=view.c;const st=stateAt(T);window.__boxes=window.__audit?[]:window.__boxes;
+  c.save();drawScene(c,st);
+  stepLabels(c,st,cur===6?5.5:sceneI(cur),q);if(cur===6)ruleOverlay(c,st,q);
+  if(cur===5)molZoom(c,q,560,6);if(cur===6)ruleZoom(c,q,560,8);if(cur===10)inset(c,'proof',q,100);
+  c.restore();STEPS[cur].btn.querySelector('i').style.width=(q*100)+'%';}
+let last=0,predWait=false;
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(playing&&!predWait){q+=dt*(+$('sp').value)/STEPS[cur].d;if(q>=1){q=1;doneSteps.add(cur);store.set('done',[...doneSteps]);
+      if(cur<STEPS.length-1&&!$('hold').checked){go(cur+1,true);}else{playing=false;setPlay();caption();}}
+    render();sideUpdate(sceneT(cur,q));}
+  else if(view.dirty){view.dirty=false;render();}
+  requestAnimationFrame(frame);}
+function setPlay(){const b=$('play');if(playing){b.textContent='Pause';b.classList.remove('ready');}else if(q>=1&&cur<STEPS.length-1){b.textContent='Next ▶';b.classList.add('ready');}else if(q>=1){b.textContent='Replay';b.classList.remove('ready');}else{b.textContent='Play';b.classList.add('ready');}}
+function speak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(STEPS[cur].t+'. '+STEPS[cur].s.replace(/′/g,' prime'));u.rate=.95;speechSynthesis.speak(u);}catch(e){}}
+function go(i,play){cur=cl(i,0,STEPS.length-1);q=0;store.set('step',cur);caption();$('pred').hidden=true;predWait=false;
+  if(play&&$('predOn').checked&&PRED[cur]&&!PRED[cur].done){showPred(cur);}
+  playing=!!play;setPlay();render();sideUpdate(sceneT(cur,0));if(play&&$('auto').checked)speak();}
+function showPred(i){const P0=PRED[i],el=$('pred');predWait=true;el.hidden=false;
+  el.innerHTML=`<button class="skip" type="button">Skip</button><div class="k">🤔 PREDICT FIRST</div><div>${P0.q}</div><div class="po">${P0.o.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><div class="fbk" hidden></div>`;
+  el.querySelector('.skip').onclick=()=>{el.hidden=true;predWait=false;};
+  el.querySelectorAll('.po button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;el.querySelectorAll('.po button').forEach(x=>{x.disabled=true;if(+x.dataset.j===P0.a)x.classList.add('right');});if(j!==P0.a)b.classList.add('wrong');P0.done=1;
+    const f=el.querySelector('.fbk');f.hidden=false;f.innerHTML=`<span>${j===P0.a?'Yes!':'Not quite.'} ${P0.why}</span><button type="button">Watch ▶</button>`;f.querySelector('button').onclick=()=>{el.hidden=true;predWait=false;};});}
+$('play').onclick=()=>{if(playing){playing=false;setPlay();return;}if(q>=1){if(cur<STEPS.length-1)go(cur+1,true);else go(0,true);return;}playing=true;setPlay();};
+$('back').onclick=()=>go(cur-1,true);$('next').onclick=()=>go(cur+1,true);$('say1').onclick=speak;
+let sx=null;$('cv').addEventListener('pointerdown',e=>{sx=e.clientX;});$('cv').addEventListener('pointerup',e=>{if(sx==null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>50)go(cur+(d<0?1:-1),true);});
+document.addEventListener('keydown',e=>{if($('secS').hidden||e.target.closest('input,textarea')||!$('cardModal').hidden)return;if(e.key==='ArrowRight')go(cur+1,true);else if(e.key==='ArrowLeft')go(cur-1,true);else if(e.key===' '){e.preventDefault();$('play').click();}else if(e.key==='r'||e.key==='R')go(cur,true);});
+$('setBtn').onclick=()=>{const p=$('setPop');p.hidden=!p.hidden;$('setBtn').setAttribute('aria-expanded',!p.hidden);};
+document.addEventListener('click',e=>{if(!e.target.closest('.tools'))$('setPop').hidden=true;});
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}};
+['hold','auto','predOn'].forEach(id=>{const v=store.get('opt-'+id,null);if(v!=null)$(id).checked=v;$(id).onchange=()=>store.set('opt-'+id,$(id).checked);});
+/* intro: the cell cycle */
+function introSVG(){const cx=330,cy=250,R=170,r=105;const seg=(a0,a1,fill,txt,big)=>{const p=a=>[cx+R*Math.cos(a),cy+R*Math.sin(a)],pi=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const [x0,y0]=p(a0),[x1,y1]=p(a1),[x2,y2]=pi(a1),[x3,y3]=pi(a0);const lg=a1-a0>Math.PI?1:0;const am=(a0+a1)/2,tx=cx+(R+r)/2*Math.cos(am),ty=cy+(R+r)/2*Math.sin(am);
+    return `<path d="M${x0} ${y0}A${R} ${R} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 ${lg} 0 ${x3} ${y3}Z" fill="${fill}" stroke="#fff" stroke-width="3"/><text x="${tx}" y="${ty+8}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="${big?30:24}" fill="#1d2a44">${txt}</text>`;};
+  const D=Math.PI/180;
+  $('isvg').innerHTML=seg(-90*D,60*D,'#dbe4ee','G1')+seg(60*D,190*D,'#ffd43b','S',1)+seg(190*D,245*D,'#dbe4ee','G2')+seg(245*D,270*D,'#c5d0dc','M')+
+   `<circle cx="${cx}" cy="${cy}" r="${r-8}" fill="none"/><text x="${cx}" y="${cy-6}" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="22" fill="#1d2a44">The cell cycle</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="16" fill="#5a6680">interphase = G1 + S + G2</text>
+   <g transform="translate(640 120)"><text x="60" y="0" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="20" fill="#1d2a44">Before S</text>
+   <rect x="52" y="20" width="16" height="120" rx="8" fill="#2f4b7c"/><text x="60" y="166" text-anchor="middle" font-size="15" fill="#5a6680">1 chromosome,</text><text x="60" y="184" text-anchor="middle" font-size="15" fill="#5a6680">1 DNA molecule</text></g>
+   <path d="M720 200 L770 200" stroke="#e6a700" stroke-width="5" marker-end="url(#ah)"/><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#e6a700"/></marker></defs>
+   <g transform="translate(760 120)"><text x="60" y="0" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="20" fill="#1d2a44">After S</text>
+   <rect x="38" y="20" width="16" height="120" rx="8" fill="#2f4b7c"/><rect x="64" y="20" width="16" height="120" rx="8" fill="#2f4b7c"/><circle cx="59" cy="80" r="9" fill="#e6a700"/><text x="60" y="166" text-anchor="middle" font-size="15" fill="#5a6680">2 identical</text><text x="60" y="184" text-anchor="middle" font-size="15" fill="#5a6680">sister chromatids</text></g>
+   <text x="${cx+175}" y="${cy+140}" font-size="17" font-weight="700" fill="#7a5c00">S = DNA synthesis</text>`;}
+introSVG();
+function zoomIn(){const iv=$('intro');const sv=$('isvg');sv.style.transform='translate(-60%,-55%) scale(2.6)';iv.classList.add('zoom');store.set('intro',1);setTimeout(()=>{go(store.get('step',0),true);},1400);}
+$('introGo').onclick=zoomIn;$('isvg').onclick=zoomIn;
+$('zm').onclick=()=>{$('setPop').hidden=true;const iv=$('intro');iv.classList.remove('zoom');$('isvg').style.transform='';playing=false;setPlay();};
+cur=store.get('step',0);caption();setPlay();
+requestAnimationFrame(t=>{last=t;render();sideUpdate(sceneT(cur,0));frame(t);});
+window.__dna={stateAt,drawScene,stepLabels,inset,go:(i,qq)=>{cur=i;q=qq;caption();render();sideUpdate(sceneT(cur,q));},view,STEPS,makeView,yy,newPieces,X0,YM,YT,YB,G,P,FR,enzyme,label,lead,arrowLine,banner,blob,css,cl,E,Ln,mix,sm,store,rgba,AUD,setPause:()=>{playing=false;}};
+
+/* =============== TABS =============== */
+const TABS=[['tabS','secS'],['tabL','secL'],['tabK','secK'],['tabR','secR'],['tabE','secE']];
+function tab(id){TABS.forEach(([t,s])=>{$(t).setAttribute('aria-selected',t===id);$(s).hidden=t!==id;});store.set('tab',id);if(id!=='tabS'){playing=false;setPlay();}
+  if(id==='tabL'){bv.size();bv.dirty=1;dv.size();drawBub();drawDrill();}if(id==='tabK'){kv.size();drawLab();}if(id==='tabR')showQ();if(id==='tabE')exRender();if(id==='tabS'){view.size();render();}}
+TABS.forEach(([t])=>$(t).onclick=()=>tab(t));
+
+/* =============== LEAD vs LAG: the bubble =============== */
+const bv=makeView($('bc'),1000,440,'bub',()=>drawBub());
+const OX=500,BYT=150,BYB=290,BYM=220,BA=20,BG=24,BCV=70,F=110,BP=24,BK=2*Math.PI/100;
+let bu=store.get('bu',0),bPlaying=false;
+function bTop(x,xl,xr){if(x>xl&&x<xr){const d=Math.min(x-xl,xr-x),t=cl(1-d/BCV);return BYT+(BYM-BA-BYT)*sm(t);}const p=x>=xr?BK*(x-xr):BK*(xl-x);return BYM-BA*Math.cos(p);}
+function bubPieces(u){const dist=420*u,xl=OX-dist,xr=OX+dist,M={top:[],bot:[]};const cnt={rL:0,rG:0,lL:0,lG:0,rF:0,lF:0,pols:[]};
+  // right leading (top)
+  const pr=cl((dist-20)/15);if(pr>0){const m={role:'lead',fork:'R',seg:[{a:OX,b:OX+BP*pr,k:'rna'}]};cnt.rL=1;const e=Math.max(OX+BP,xr-80);if(e>OX+BP+1){m.seg.push({a:OX+BP,b:e,k:'dna'});m.tip=e;m.dir=1;cnt.pols.push([e+17,BYT+BG/2]);}M.top.push(m);}
+  // left leading (bottom)
+  if(pr>0){const m={role:'lead',fork:'L',seg:[{a:OX-BP*pr,b:OX,k:'rna'}]};cnt.lL=1;const e=Math.min(OX-BP,xl+80);if(e<OX-BP-1){m.seg.push({a:e,b:OX-BP,k:'dna'});m.tip=e;m.dir=-1;cnt.pols.push([e-17,BYB-BG/2]);}M.bot.push(m);}
+  for(let k=1;k<=3;k++){const p=OX-F*k,pp=OX-F*(k-1);if(xl<=p-30){const prr=cl((p-30-xl)/12),g=cl((p-42-xl)/70);const m={role:'lag',fork:'L',seg:[{a:p,b:p+BP*prr,k:'rna'}]};cnt.lG++;
+      if(g>0){const e=p+BP+g*(pp-p-BP);m.seg.push({a:p+BP,b:e,k:'dna'});m.tip=e;m.dir=1;if(g<1)cnt.pols.push([e+17,BYT+BG/2]);if(g>=1)cnt.lF++;}M.top.push(m);}
+    const qk=OX+F*k,qp=OX+F*(k-1);if(xr>=qk+30){const prr=cl((xr-qk-30)/12),g=cl((xr-qk-42)/70);const m={role:'lag',fork:'R',seg:[{a:qk-BP*prr,b:qk,k:'rna'}]};cnt.rG++;
+      if(g>0){const e=qk-BP-g*(qk-BP-qp);m.seg.push({a:e,b:qk-BP,k:'dna'});m.tip=e;m.dir=-1;if(g<1)cnt.pols.push([e-17,BYB-BG/2]);if(g>=1)cnt.rF++;}M.bot.push(m);}}
+  return{M,cnt,xl,xr,dist};}
+function drawBub(){if(!bv.W)return;fno++;bv.begin();const c=bv.c,{M,cnt,xl,xr,dist}=bubPieces(bu),fol=$('bFol').checked,arr=$('bArr').checked,ends=$('bEnds').checked;
+  const tY2=x=>bTop(x,xl,xr),bY2=x=>2*BYM-tY2(x),tN=x=>tY2(x)+BG,bN=x=>bY2(x)-BG;
+  const inB=x=>x>xl+6&&x<xr-6;
+  const cov=(ms,x)=>ms.some(m=>m.seg.some(s=>x>=s.a-1&&x<=s.b+1));
+  c.lineCap='round';
+  for(let x=-6;x<=1006;x+=12){const inside=x>xl&&x<xr;c.lineWidth=3;
+    if(!inside){c.strokeStyle=css('--rung');c.beginPath();c.moveTo(x,tY2(x));c.lineTo(x,bY2(x));c.stroke();continue;}
+    if(cov(M.top,x)){c.strokeStyle=css('--rung');c.beginPath();c.moveTo(x,tY2(x));c.lineTo(x,tN(x));c.stroke();}else{c.strokeStyle=css('--rung');c.beginPath();c.moveTo(x,tY2(x));c.lineTo(x,tY2(x)+9);c.stroke();}
+    c.globalAlpha=fol?.25:1;if(cov(M.bot,x)){c.beginPath();c.moveTo(x,bY2(x));c.lineTo(x,bN(x));c.stroke();}else{c.beginPath();c.moveTo(x,bY2(x));c.lineTo(x,bY2(x)-9);c.stroke();}c.globalAlpha=1;}
+  const line=(fn,a,b,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();for(let x=a;;x+=3){const xx=Math.min(x,b);xx===a?c.moveTo(xx,fn(xx)):c.lineTo(xx,fn(xx));if(xx>=b)break;}c.stroke();};
+  line(tY2,-10,1010,css('--old'),6.5);c.globalAlpha=fol?.25:1;line(bY2,-10,1010,css('--old'),6.5);c.globalAlpha=1;
+  const drawM=(m,fn,dim)=>{c.globalAlpha=dim?.25:1;const n=m.seg.length;m.seg.forEach((s,j)=>{let a=s.a,b=s.b;if(a===Math.min(...m.seg.map(z=>z.a)))a+=2;if(b===Math.max(...m.seg.map(z=>z.b)))b-=2;if(b<=a)return;
+      if(s.k==='rna'){line(fn,a,b,css('--rna'),8);c.save();c.setLineDash([2,4]);line(fn,a+2,b-2,'#fff',2);c.restore();}else line(fn,a,b,m.role==='lead'?css('--new'):css('--lag'),6.5);});
+    if(ends&&m.seg.some(s=>s.k==='dna')){const a0=Math.min(...m.seg.map(z=>z.a)),b0=Math.max(...m.seg.map(z=>z.b)),top=fn===tN,five=top?a0:b0,three=top?b0:a0,yo=top?17:-9,col=m.role==='lead'?css('--new'):css('--lag');label(c,'5′',five+(top?7:-7),fn(five)+yo,'center',col,12.5,800);label(c,'3′',three+(top?-9:9),fn(three)+yo,'center',col,12.5,800);}
+    if(arr&&m.tip!=null){const x=m.tip,y=fn(x),d=m.dir,col=m.role==='lead'?css('--new'):css('--lag');c.fillStyle=col;c.beginPath();c.moveTo(x+d*9,y);c.lineTo(x-d*3,y-7);c.lineTo(x-d*3,y+7);c.fill();}
+    c.globalAlpha=1;};
+  M.top.forEach(m=>drawM(m,tN,false));M.bot.forEach(m=>drawM(m,bN,fol));
+  // polymerases + helicases
+  cnt.pols.forEach(([x,y])=>blob(c,x,y,17,13,x,'#f08c00',y>BYM&&fol?.25:1));
+  if(dist>6){blob(c,xl,BYM,14,26,2,'#e6a700',1);blob(c,xr,BYM,14,26,3,'#e6a700',1);}
+  // origin + labels
+  c.save();c.setLineDash([5,4]);c.strokeStyle=css('--gold');c.lineWidth=2;c.beginPath();c.moveTo(OX,BYT-26);c.lineTo(OX,BYB+26);c.stroke();c.restore();
+  label(c,'origin',OX,BYB+46,'center',css('--soft'),13);
+  label(c,'Top template: 3′ (left) → 5′ (right)',OX,52,'center',css('--old'),15,800);
+  c.globalAlpha=fol?.3:1;label(c,'Bottom template: 5′ (left) → 3′ (right)',OX,412,'center',css('--old'),15,800);c.globalAlpha=1;
+  if(dist>40){banner(c,'◀ left fork',Math.max(70,xl-72),BYM+58,css('--btn'),css('--btnink'),13);banner(c,'right fork ▶',Math.min(930,xr+72),BYM+58,css('--btn'),css('--btnink'),13);}
+  const role=(ms,fork,y,dim)=>{const m=ms.filter(z=>z.fork===fork&&z.seg.length>1);if(!m.length)return;const a=Math.min(...m.map(z=>Math.min(...z.seg.map(s=>s.a)))),b=Math.max(...m.map(z=>Math.max(...z.seg.map(s=>s.b))));if(b-a<130)return;
+    const isL=m[0].role==='lead';c.globalAlpha=dim?.3:1;label(c,isL?'leading (toward its fork)':'lagging (away from its fork)',(a+b)/2,y,'center',isL?css('--new'):css('--lag'),14);c.globalAlpha=1;};
+  role(M.top,'R',BYT+BG+38,false);role(M.top,'L',BYT+BG+38,false);role(M.bot,'L',BYB-BG-30,fol);role(M.bot,'R',BYB-BG-30,fol);
+  if(fol&&dist>150)banner(c,'Same top template: leading at the right fork, lagging at the left fork',OX,92,css('--gold'),'#1d2a44',14);
+  // side info
+  $('forkCards').innerHTML=`<h3>Count them</h3><div class="fork2"><div><b>◀ Left fork</b>Leading (bottom template): <b style="display:inline">${cnt.lL}</b> primer<br>Lagging (top template): <b style="display:inline">${cnt.lG}</b> primer${cnt.lG===1?'':'s'}, ${cnt.lF} finished fragment${cnt.lF===1?'':'s'}</div><div><b>Right fork ▶</b>Leading (top template): <b style="display:inline">${cnt.rL}</b> primer<br>Lagging (bottom template): <b style="display:inline">${cnt.rG}</b> primer${cnt.rG===1?'':'s'}, ${cnt.rF} finished fragment${cnt.rF===1?'':'s'}</div></div>`;
+  $('cmpT').innerHTML=`<tr><th></th><th style="color:var(--new)">Leading</th><th style="color:var(--lag)">Lagging</th></tr>
+   <tr class="same"><td>New DNA grows</td><td>5′→3′</td><td>5′→3′ (same!)</td></tr>
+   <tr class="same"><td>Template is read</td><td>3′→5′</td><td>3′→5′ (same!)</td></tr>
+   <tr><td>Direction vs. its fork</td><td>toward the fork</td><td>away from the fork</td></tr>
+   <tr><td>How it's made</td><td>continuously</td><td>in Okazaki fragments</td></tr>
+   <tr><td>RNA primers (right fork now)</td><td>${cnt.rL}</td><td>${cnt.rG} (one per fragment)</td></tr>
+   <tr><td>Joins for ligase to seal</td><td>very few</td><td>one between every pair of fragments</td></tr>`;}
+$('bU').value=Math.round(bu*1000);$('bU').oninput=()=>{bu=$('bU').value/1000;bPlaying=false;$('bPlay').textContent='Play';store.set('bu',bu);drawBub();};
+$('bFol').onchange=drawBub;$('bArr').onchange=drawBub;$('bEnds').onchange=drawBub;
+$('ruleCard').innerHTML=`<h3>Rule check: match the arrows</h3><table class="cmp"><tr><th></th><th>Template’s 5′ end points</th><th>Fork moves</th><th>So…</th></tr><tr><td>Right fork, top</td><td>→</td><td>→</td><td style="color:var(--new);font-weight:800">match: leading</td></tr><tr><td>Right fork, bottom</td><td>←</td><td>→</td><td style="color:var(--lag);font-weight:800">opposite: lagging</td></tr><tr><td>Left fork, top</td><td>→</td><td>←</td><td style="color:var(--lag);font-weight:800">opposite: lagging</td></tr><tr><td>Left fork, bottom</td><td>←</td><td>←</td><td style="color:var(--new);font-weight:800">match: leading</td></tr></table><p style="margin:6px 0 0;font-size:13.5px;color:var(--soft)">New DNA always grows toward its template’s 5′ end, because nucleotides only join at a 3′–OH.</p>`;
+$('bPlay').onclick=()=>{if(bPlaying){bPlaying=false;$('bPlay').textContent='Play';return;}if(bu>=.999)bu=0;bPlaying=true;$('bPlay').textContent='Pause';let lt=performance.now();const tick=t=>{if(!bPlaying)return;bu=Math.min(1,bu+(t-lt)/1000/14*(+$('sp').value));lt=t;$('bU').value=Math.round(bu*1000);drawBub();if(bu>=1){bPlaying=false;$('bPlay').textContent='Replay';store.set('bu',bu);return;}requestAnimationFrame(tick);};requestAnimationFrame(tick);};
+new ResizeObserver(()=>{if(!$('secL').hidden){drawBub();drawDrill();}}).observe($('bc'));
+$('vBub').onclick=()=>{$('vBub').setAttribute('aria-pressed',true);$('vDr').setAttribute('aria-pressed',false);$('bubV').hidden=false;$('drV').hidden=true;$('forkCards').hidden=false;$('ruleCard').hidden=false;bv.size();drawBub();};
+$('vDr').onclick=()=>{$('vDr').setAttribute('aria-pressed',true);$('vBub').setAttribute('aria-pressed',false);$('bubV').hidden=true;$('drV').hidden=false;$('forkCards').hidden=true;$('ruleCard').hidden=true;dv.size();if(!dr.set)newSet();drawDrill();};
+
+/* =============== LEAD vs LAG: the drill =============== */
+const dv=makeView($('dc'),1000,440,'drill',()=>drawDrill());
+const DYT=140,DYB=300,DYM=220,DA=20,DG=24;
+let dr=store.get('drill',{first:null,set:null,i:0});
+function rnd(n){return Math.floor(Math.random()*n);}
+function newSet(){const types=[0,0,1,1,2,2,3,3,4,4].sort(()=>Math.random()-.5);let prev=null;
+  dr.set=types.map(t=>{let cf;do{cf={t,dir:Math.random()<.5?1:-1,t5R:Math.random()<.5,tg:Math.random()<.5?'leading':'lagging',ring:Math.random()<.5?1:-1};}while(prev&&cf.dir===prev.dir&&cf.t5R===prev.t5R);prev=cf;return Object.assign(cf,{res:null,tries:0});});
+  dr.i=0;store.set('drill',dr);}
+const geo=R=>{const xf=R.dir>0?640:360,xe=R.dir>0?20:980;const yA=(x,top)=>{const beyond=R.dir*(x-xf)>0;let y;if(beyond)y=DYM-DA*Math.cos(BK*(x-xf));else{const d=Math.abs(x-xf),t=cl(1-d/80);y=DYT+(DYM-DA-DYT)*sm(t);}return top?y:2*DYM-y;};
+  const topLead=(R.t5R&&R.dir>0)||(!R.t5R&&R.dir<0);const topGrow=R.t5R?1:-1;return{xf,xe,yA,topLead,topGrow};};
+function qText(R){const L=R.tg==='leading'?'LEADING':'LAGGING';return[`Tap the template strand that will be copied as the ${L} strand.`,'Tap the spot where primase will lay the next RNA primer for the lagging strand.',`Which way (on this screen) will the new ${L} strand grow?`,`A new ${R.tg} piece is being built (shown). Tap the end where the next nucleotide will be added.`,`Is the circled end of this new ${R.tg} piece its 5′ end or its 3′ end?`][R.t];}
+function drillPieces(R,g){/* which template carries the asked strand, and a piece on it */const onTop=(R.tg==='leading')===g.topLead;const grow=onTop?g.topGrow:-g.topGrow;
+  let a,b;if(R.tg==='leading'){const near=g.xf-R.dir*110,far=g.xf-R.dir*380;a=Math.min(near,far);b=Math.max(near,far);}else{const near=g.xf-R.dir*130,far=g.xf-R.dir*270;a=Math.min(near,far);b=Math.max(near,far);}
+  return{onTop,grow,a,b,tip:grow>0?b:a,tail:grow>0?a:b};}
+function drawFork(c,R,reveal){const g=geo(R);const tY=x=>g.yA(x,true),bY=x=>g.yA(x,false);fno++;
+  const armLo=R.dir>0?-40:g.xf,armHi=R.dir>0?g.xf:1040;
+  for(let x=-6;x<=1006;x+=12){c.strokeStyle=css('--rung');c.lineWidth=3;c.lineCap='round';const arm=x>armLo&&x<armHi;if(!arm){c.beginPath();c.moveTo(x,tY(x));c.lineTo(x,bY(x));c.stroke();}else if(Math.abs(x-g.xf)>20){c.beginPath();c.moveTo(x,tY(x));c.lineTo(x,tY(x)+9);c.stroke();c.beginPath();c.moveTo(x,bY(x));c.lineTo(x,bY(x)-9);c.stroke();}}
+  const line=(fn,a,b,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();for(let x=a;;x+=3){const xx=Math.min(x,b);xx===a?c.moveTo(xx,fn(xx)):c.lineTo(xx,fn(xx));if(xx>=b)break;}c.stroke();};
+  line(tY,-10,1010,css('--old'),6.5);line(bY,-10,1010,css('--old'),6.5);
+  blob(c,g.xf,DYM,14,26,4,'#e6a700',1);
+  const tl=g.xe<500?'left':'right',topEnd=(tl==='left')?(R.t5R?'3′':'5′'):(R.t5R?'5′':'3′'),botEnd=topEnd==='5′'?'3′':'5′';
+  const lx=g.xe<500?14:986,al=g.xe<500?'left':'right';label(c,topEnd,lx,DYT-14,al,css('--old'),20,800);label(c,botEnd,lx,DYB+32,al,css('--old'),20,800);
+  label(c,'template',g.xe<500?48:952,DYT-16,al,css('--soft'),13);label(c,'template',g.xe<500?48:952,DYB+30,al,css('--soft'),13);
+  banner(c,R.dir>0?'fork moves →':'← fork moves',g.xf+R.dir*130,112,css('--gold'),'#1d2a44',15);
+  const tN=x=>tY(x)+DG,bN=x=>bY(x)-DG;
+  const pc=drillPieces(R,g);const fn=pc.onTop?tN:bN;
+  if(R.t===3||R.t===4){const col=css(R.tg==='leading'?'--new':'--lag');line(fn,pc.a,pc.b,col,6.5);
+    if(R.t===3&&R.tg==='lagging'){const pa=R.dir>0?pc.b-24:pc.a,pb=R.dir>0?pc.b:pc.a+24;line(fn,pa,pb,css('--rna'),8);c.save();c.setLineDash([2,4]);line(fn,pa+2,pb-2,'#fff',2);c.restore();}
+    if(R.t===3){[pc.a,pc.b].forEach(x=>{c.save();c.setLineDash([4,4]);c.strokeStyle=css('--ink');c.lineWidth=2;c.beginPath();c.arc(x,fn(x),20,0,7);c.stroke();c.restore();});}
+    if(R.t===4){const x=R.ring>0?pc.b:pc.a;c.strokeStyle=css('--ink');c.lineWidth=3;c.beginPath();c.arc(x,fn(x),20,0,7);c.stroke();}}
+  if(R.t===1){spots(R,g).forEach(s=>{c.save();c.setLineDash([4,4]);c.strokeStyle=css('--ink');c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,22,0,7);c.stroke();c.restore();});}
+  if(reveal){const mid=(g.xf+g.xe)/2,gd='#b8860b';[[true,R.t5R?1:-1,DYT-34],[false,R.t5R?-1:1,DYB+50]].forEach(([top,d,y])=>{arrowLine(c,[mid-d*80,y],[mid+d*80,y],gd,3);label(c,(top?'top':'bottom')+' template: 5′ end this way',mid,y-10,'center',gd,13.5,800);});}
+  if(reveal){c.save();c.globalAlpha=.95;
+    const top=g.topLead?'leading':'lagging';[[true,top],[false,top==='leading'?'lagging':'leading']].forEach(([onT,role])=>{const f=onT?tN:bN,grow=onT?g.topGrow:-g.topGrow,col=css(role==='leading'?'--new':'--lag');
+      if(role==='leading'){const a=Math.min(g.xe,g.xf-R.dir*95),b=Math.max(g.xe,g.xf-R.dir*95);line(f,a+4,b-4,col,5);const tip=grow>0?b:a;c.fillStyle=col;c.beginPath();c.moveTo(tip+grow*9,f(tip));c.lineTo(tip-grow*3,f(tip)-7);c.lineTo(tip-grow*3,f(tip)+7);c.fill();label(c,'leading',(a+b)/2,onT?f((a+b)/2)+28:f((a+b)/2)-16,'center',col,15,800);}
+      else{for(let k=0;k<3;k++){const n=g.xf-R.dir*(110+k*130),fa=g.xf-R.dir*(110+k*130+118);const a=Math.min(n,fa),b=Math.max(n,fa);line(f,a+3,b-3,col,5);const tip=grow>0?b:a;c.fillStyle=col;c.beginPath();c.moveTo(tip+grow*9,f(tip));c.lineTo(tip-grow*3,f(tip)-7);c.lineTo(tip-grow*3,f(tip)+7);c.fill();}
+        const mid=g.xf-R.dir*240;label(c,'lagging (Okazaki fragments)',mid,onT?f(mid)+30:f(mid)-16,'center',col,15,800);}});
+    c.restore();}}
+function spots(R,g){const lagTop=!g.topLead;const near=g.xf-R.dir*120,far=g.xf-R.dir*400;const y=(top,x)=>top?g.yA(x,true)+DG/2:g.yA(x,false)-DG/2;
+  return[{x:near,y:y(lagTop,near),ok:1,top:lagTop},{x:far,y:y(lagTop,far),ok:0,top:lagTop},{x:near,y:y(!lagTop,near),ok:0,top:!lagTop}];}
+function drawDrill(){if($('drV').hidden||!dr.set)return;dv.size();dv.begin();const R=dr.set[dr.i];drawFork(dv.c,R,R.res!=null);
+  if(R.res!=null&&R.hit)hiRing(dv.c,R);
+  $('drN').textContent=`Question ${dr.i+1} of 10`;const sc=dr.set.filter(r=>r.res===true).length,dn=dr.set.filter(r=>r.res!=null).length;$('drS').textContent=`First-try correct: ${sc} / ${dn}`;
+  $('drP').innerHTML=dr.set.map((r,j)=>`<i class="${r.res===true?'g':r.res===false?'r':''} ${j===dr.i?'o':''}"></i>`).join('');
+  $('drQ').textContent=qText(R);
+  const B=$('drB');B.innerHTML='';
+  if(R.t===2)[['← left',-1],['right →',1]].forEach(([t,v])=>B.appendChild(btn(t,()=>answer(v===(R.tg==='leading'?R.dir:-R.dir),v),R,v)));
+  if(R.t===4)[['5′ end','5'],['3′ end','3']].forEach(([t,v])=>B.appendChild(btn(t,()=>{const g=geo(R),pc=drillPieces(R,g);const is3=(R.ring>0)===(pc.grow>0);answer((v==='3')===is3,v);},R,v)));
+  const nx=document.createElement('button');nx.type='button';nx.textContent=dr.i<9?'Next question ▶':'Finish set';nx.style.marginLeft='auto';nx.hidden=R.res==null;nx.className='go';nx.style.cssText+='background:var(--acc);border-color:var(--acc);color:#fff';nx.onclick=()=>{if(dr.i<9){dr.i++;store.set('drill',dr);drawDrill();}else finishSet();};B.appendChild(nx);
+  $('drF').innerHTML=R.fb?`<div class="drfb ${R.res?'':'no'}">${R.fb}</div>`:'';
+  $('drH').innerHTML=R.res==null?(R.hint?`<div class="rule" style="margin-top:8px"><b>Think it through:</b> ① Find each template’s 5′ end (if an end is labeled 3′, the 5′ end is the other way). ② The new strand on that template grows toward its 5′ end. ③ Compare with the fork arrow: same way = leading, opposite = lagging.</div>`:`<button type="button" id="drHint" style="margin-top:8px">💡 Hint</button>`):'';const hb=$('drHint');if(hb)hb.onclick=()=>{R.hint=1;store.set('drill',dr);drawDrill();};}
+function btn(t,f,R,v){const b=document.createElement('button');b.type='button';b.textContent=t;if(R.res!=null){b.disabled=true;if(R.pick===v)b.classList.add(R.okPick?'right':'wrong');}b.onclick=f;return b;}
+function hiRing(c,R){const g=geo(R);let x,y;if(R.t===0){const top=(R.tg==='leading')===g.topLead;x=(g.xf+g.xe)/2;y=g.yA(x,top);c.strokeStyle=css('--acc');c.lineWidth=4;c.beginPath();c.ellipse(x,y,Math.abs(g.xf-g.xe)/2-40,22,0,0,7);c.stroke();return;}
+  if(R.t===1){const s=spots(R,g).find(s=>s.ok);x=s.x;y=s.y;}if(R.t===3){const pc=drillPieces(R,g);x=pc.tip;y=(pc.onTop?g.yA(x,true)+DG:g.yA(x,false)-DG);}if(x==null)return;c.strokeStyle=css('--acc');c.lineWidth=4;c.beginPath();c.arc(x,y,26,0,7);c.stroke();}
+function explain(R){const g=geo(R);const tEnd=R.t5R?'right':'left',fd=R.dir>0?'right':'left';
+  const rule=`The top template's 5′ end is on the ${tEnd}, so the new top strand grows to the ${tEnd} (new DNA grows toward the template's 5′ end). The fork moves ${fd}, so the top strand is the <b>${g.topLead?'leading':'lagging'}</b> strand and the bottom one is the <b>${g.topLead?'lagging':'leading'}</b> strand.`;
+  return[rule,`${rule} Primase lays each new lagging primer close to the fork, where helicase has just exposed fresh template.`,`${rule} Leading strands grow toward the fork; lagging strands grow away from it.`,`Nucleotides are only added at the 3′ end. ${R.tg==='leading'?'For the leading strand that is the end nearest the fork.':'For a lagging piece that is the end farthest from the fork (the primer marks the 5′ start).'}`,`A new strand's 3′ end is its growing end. ${R.tg==='leading'?'The leading strand grows toward the fork, so its 3′ end is the one nearest the fork.':'A lagging piece grows away from the fork, so its 3′ end is the one farthest from the fork.'}`][R.t];}
+function answer(ok,pick){const R=dr.set[dr.i];if(R.res!=null)return;R.res=ok;R.pick=pick;R.okPick=ok;R.hit=1;R.fb=`<b>${ok?'Correct!':'Not quite.'}</b> ${explain(R)}`;store.set('drill',dr);drawDrill();}
+$('dc').addEventListener('click',e=>{const R=dr.set&&dr.set[dr.i];if(!R||R.res!=null||R.t===2||R.t===4)return;const[x,y]=dv.toV(e.clientX,e.clientY);const g=geo(R);
+  if(R.t===0){const lo=Math.min(g.xf,g.xe)+10,hi=Math.max(g.xf,g.xe)-30;if(x<lo-20||x>hi+40)return;const dt=Math.abs(y-g.yA(x,true)-DG/2),db=Math.abs(y-g.yA(x,false)+DG/2);if(Math.min(dt,db)>55)return;const top=dt<db;answer(top===((R.tg==='leading')===g.topLead),top?'t':'b');}
+  if(R.t===1){let best=null,bd=1e9;spots(R,g).forEach(s=>{const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s;}});if(bd>60)return;answer(!!best.ok,best.x+','+best.y);}
+  if(R.t===3){const pc=drillPieces(R,g),fn=x=>pc.onTop?g.yA(x,true)+DG:g.yA(x,false)-DG;const da=Math.hypot(x-pc.a,y-fn(pc.a)),db=Math.hypot(x-pc.b,y-fn(pc.b));if(Math.min(da,db)>60)return;const tipA=pc.tip===pc.a;answer((da<db)===tipA,da<db?'a':'b');}});
+function finishSet(){const sc=dr.set.filter(r=>r.res===true).length;if(!dr.first)dr.first={sc,n:10,at:Date.now()};store.set('drill',dr);
+  $('drQ').textContent=`Set complete: ${sc} of 10 right on the first try.`;$('drB').innerHTML='';const b=document.createElement('button');b.type='button';b.textContent='Practice a new set';b.className='go';b.style.cssText='background:var(--acc);border-color:var(--acc);color:#fff';b.onclick=()=>{newSet();drawDrill();};$('drB').appendChild(b);$('drF').innerHTML=`<div class="drfb">${dr.first&&dr.first.at!==undefined?'Your first full set counts on your results card. ':''}Every set uses new fork directions and strand orientations, so the only way to get them right is the rule.</div>`;}
+
+/* =============== KNOCKOUT LAB =============== */
+const kv=makeView($('kc'),1000,520,'lab',()=>drawLab());
+const KO=[
+ {id:'hel',n:'Helicase',out:'The DNA never opens, so nothing gets copied.',read:['✕','—','—','✕','✕','—'],why:'Helicase is what breaks the hydrogen bonds between base pairs. With no helicase, there is no fork and no exposed template, so none of the other enzymes have anything to work on.'},
+ {id:'topo',n:'Topoisomerase',out:'The fork opens a little, then stalls as the DNA ahead twists tighter.',read:['partly','✕','✓','✕','✕','—'],why:'Unwinding makes the DNA ahead of the fork twist tighter. Without topoisomerase to cut, swivel and rejoin, the twist builds until helicase cannot unwind any further, so the fork stalls almost at once.'},
+ {id:'ssb',n:'SSBs',out:'The strands come apart but pair back up before they can be copied.',read:['✓','✓','✕','✕','✕','—'],why:'Helicase still opens the fork, but without single-strand binding proteins the separated strands re-anneal right behind it. The bases are never left exposed long enough to be used as templates.'},
+ {id:'prim',n:'Primase',out:'The fork opens, but new strands never get started.',read:['✓','✓','✓','✕','✕','—'],why:'Everything ahead of the polymerase works, but DNA polymerase can only add to an existing 3′ end. With no RNA primers, neither new strand can begin.'},
+ {id:'pol',n:'DNA polymerase',out:'Short RNA primers appear, but no new DNA is built.',read:['✓','✓','✓','✓','✕','—'],why:'Primase still lays RNA primers, but nothing extends them. No DNA nucleotides are added, so the templates stay mostly single-stranded.'},
+ {id:'lig',n:'Ligase',out:'Both strands get copied, but the lagging strand stays in separate pieces.',read:['✓','✓','✓','✓','✓','✕'],why:'Every step works until the end: the primers are replaced with DNA, but the nicks between pieces are never sealed. The lagging strand is left as separate Okazaki fragments.'}];
+const RROWS=['Fork opened','Twist relieved','Strands kept apart','RNA primers laid','New DNA built','Pieces joined'];
+let kSel=null,kPick=null,kT=null,kRun=false,kDone=false,kRec=store.get('lab',{});
+const kOrder=KO.map((k,j)=>j).sort(()=>Math.random()-.5);
+function kState(ko,T){const st=stateAt(T);const Z=st.enz;const drop=ids=>{st.enz=st.enz.filter(z=>!ids.includes(z.id));};
+  if(ko==='hel'){st.fx=X0;st.o=0;st.S=0;st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});st.ssb=0;st.enz=[enzyme('hel',X0+60,YM,1,{ghost:1})];st.miss=[X0+60,YM,'no helicase'];}
+  if(ko==='topo'){st.fx=Math.min(st.fx,X0+110);st.enz.forEach(z=>{if(z.id==='hel')z.x=st.fx+2;});st.S=2.4*cl((T-1.1)/.9);st.lead&&(st.lead.end=X0+P);st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['topo','rep','lig']);st.enz=st.enz.filter(z=>!(z.id==='pol'&&z.tag==='G'));st.enz.forEach(z=>{if(z.id==='pol')z.x=X0+P+18;});st.enz.push(enzyme('topo',st.fx+150,YM,1,{ghost:1}));st.miss=[st.fx+150,YM,'no topoisomerase'];st.cut=0;st.swivel=0;}
+  if(ko==='ssb'){st.rean=true;st.ssb=0;st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['prim','pol','rep','lig']);st.enz.push(enzyme('prim',st.fx-150,YM,1,{ghost:1,rx:16,ry:12}));st.miss=[st.fx-150,YM,'no SSBs'];}
+  if(ko==='prim'){st.lead=null;st.frags.forEach(f=>{f.pr=0;f.e=null;});drop(['prim','pol','rep','lig']);st.enz.push(enzyme('prim',X0+40,YT+13,1,{ghost:1}));st.miss=[X0+40,YT+13,'no primase'];}
+  if(ko==='pol'){st.lead&&(st.lead.end=X0+P);st.frags.forEach(f=>{f.e=f.s-P;});drop(['pol','rep','lig']);st.enz.push(enzyme('pol',X0+P+30,YT+13,1,{ghost:1}));st.miss=[X0+P+30,YT+13,'no DNA polymerase'];}
+  if(ko==='lig'){st.lead&&(st.lead.seal=false);st.frags.forEach(f=>f.seal=false);st.flash=[];drop(['lig']);st.ringNicks=T>11.9;if(T>11.9)st.miss=[FR[1].s-P,YB-G,'no ligase: the nicks stay open'];}
+  return st;}
+const kEnd=ko=>ko==='lig'?11.98:8.98;
+function drawLab(){if(!kv.W)return;kv.begin();const c=kv.c;if(!kSel){const st=stateAt(0);drawScene(c,st);label(c,'Choose an enzyme to remove →',500,470,'center',css('--soft'),17);return;}
+  const T=kT==null?0.8:kT,st=kState(kSel,T);drawScene(c,st);
+  if(st.miss){const[x,y,t]=st.miss;label(c,t,x,y<YM?y-40:y+56,'center','#c92a2a',15,800);}
+  if(kSel==='topo'&&T>1.6)label(c,'twist builds up and the fork stalls',X0+330,YM-56,'center','#c92a2a',15,800);
+  if(kSel==='ssb'&&T>2)label(c,'strands re-anneal behind the helicase',X0+210,YM-60,'center','#c92a2a',15,800);
+  const lx=14,ly=500;c.save();c.lineWidth=6.5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+26,ly);c.stroke();label(c,'old (template)',lx+32,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--new');c.beginPath();c.moveTo(lx+140,ly);c.lineTo(lx+166,ly);c.stroke();label(c,'new DNA',lx+172,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--rna');c.lineWidth=8;c.beginPath();c.moveTo(lx+252,ly);c.lineTo(lx+278,ly);c.stroke();label(c,'RNA primer',lx+284,ly+5,'left',css('--soft'),13);c.restore();}
+function kUI(){$('kos').innerHTML=KO.map(k=>`<button type="button" data-k="${k.id}" aria-pressed="${kSel===k.id}">No ${k.n}<span class="mk">${kRec[k.id]?(kRec[k.id].ok?'✓ predicted':'✓ run'):''}</span></button>`).join('');
+  $('kos').querySelectorAll('button').forEach(b=>b.onclick=()=>{kSel=b.dataset.k;kPick=null;kT=null;kDone=false;kRun=false;kUI();drawLab();});
+  const P0=$('kPred');if(!kSel){P0.innerHTML='<em style="color:var(--soft);font-size:14px">Choose an enzyme first.</em>';}
+  else P0.innerHTML=kOrder.map(j=>{const k=KO[j];let cls=kPick===k.id?'sel':'';if(kDone){if(k.id===kSel)cls='right';else if(kPick===k.id)cls='wrong';}return`<button type="button" data-k="${k.id}" class="${cls}" ${kDone||kRun?'disabled':''}>${k.out}</button>`;}).join('');
+  P0.querySelectorAll('button').forEach(b=>b.onclick=()=>{kPick=b.dataset.k;kUI();});
+  $('kRun').disabled=!kSel||!kPick||kRun;$('kRun').textContent=kDone?'Run again':'Run the fork';
+  $('kMsg').textContent=!kSel?'Choose an enzyme to remove.':!kPick?'Now pick your prediction.':kRun?'Running…':kDone?'Compare the result with your prediction.':'Ready: run the fork.';
+  const k=KO.find(z=>z.id===kSel);
+  $('kOut').innerHTML=kDone?`<div class="readout">${RROWS.map((r,j)=>`<span>${r}</span><b class="${k.read[j]==='✓'?'ok':k.read[j]==='✕'?'bad':'meh'}">${k.read[j]}</b>`).join('')}</div><p style="margin:8px 0 0;color:var(--ink)"><b>${kPick===kSel?'Your prediction matched.':'Your prediction did not match.'}</b> ${k.why}</p>`:'Run the fork to see what happened.';
+  $('kMis').innerHTML=KO.map(k=>`<li class="${kRec[k.id]?'done':''}"><span class="box">✓</span><span><b>Remove ${k.n}</b> <small>${kRec[k.id]?(kRec[k.id].ok?'predicted correctly':'run, prediction missed'):''}</small></span></li>`).join('');
+  const n=Object.keys(kRec).length,ok=Object.values(kRec).filter(r=>r.ok).length;$('kScore').textContent=`${n} of 6 run · ${ok} predicted on the first try`;}
+$('kRun').onclick=()=>{if(!kSel||!kPick)return;if(kDone){kDone=false;}kRun=true;kUI();let lt=performance.now();kT=0.8;const end=kEnd(kSel);
+  const tick=t=>{const dt=(t-lt)/1000;lt=t;kT=Math.min(end,kT+dt*1.25*(+$('sp').value));drawLab();if(kT<end&&!$('secK').hidden){requestAnimationFrame(tick);return;}kT=end;kRun=false;kDone=true;if(!kRec[kSel]){kRec[kSel]={ok:kPick===kSel};store.set('lab',kRec);}kUI();drawLab();};requestAnimationFrame(tick);};
+new ResizeObserver(()=>{if(!$('secK').hidden)drawLab();}).observe($('kc'));
+kUI();
+
+/* =============== REVIEW =============== */
+const TOP={big:'The big picture',ini:'Initiation (opening the fork)',elo:'Elongation (building)',ll:'Leading vs. lagging',ter:'Termination (finishing)'};
+const RQ=[
+ {tp:'big',st:0,q:'A cell is about to begin mitosis. Which statement about its DNA is correct?',o:['It was copied in G1, while the cell was growing','It was copied during S phase, earlier in interphase','It is copied during mitosis, as chromosomes line up','It is copied in G2, right before the cell divides'],a:1,x:'DNA replication happens in S phase ("synthesis"), part of interphase, so every chromosome is already doubled before mitosis starts.',w:['G1 is growth before copying. The DNA has not been copied yet.','','Mitosis separates copies that already exist. It does not make them.','G2 comes after copying is finished; the cell checks and prepares to divide.']},
+ {tp:'big',st:12,q:'A DNA molecule has two original strands (O). After one round of replication, which describes the two molecules? (N = newly made strand)',o:['O + O and N + N','O + N and N + N','N + N and N + N','O + N and O + N'],a:3,x:'Replication is semiconservative: each original strand is the template for one new strand, so each copy is one old strand plus one new strand.',w:['That would be conservative replication, where the original molecule stays together.','Only two old strands exist, so only two molecules can contain an old strand, and each gets exactly one.','The old strands are not thrown away; they become half of each copy.','']},
+ {tp:'ini',st:1,q:'What does helicase break in order to separate the two template strands?',o:['Hydrogen bonds between the paired bases of the two strands','Covalent bonds in the sugar-phosphate backbone','Bonds that attach each base to its sugar','Ionic bonds between the two phosphate backbones'],a:0,x:'Paired bases are held together by hydrogen bonds. Helicase breaks those, unzipping the two strands without breaking either strand.',w:['','Cutting the backbone would break a strand apart. That is what topoisomerase does briefly, not helicase.','Bases stay attached to their sugars; otherwise they could not be read as a template.','The two backbones are on the outside and are not bonded to each other.']},
+ {tp:'ini',st:2,q:'A cell’s topoisomerase stops working partway through S phase. Which problem shows up first?',o:['Separated strands pair back up behind the helicase','No new strands can start, because primers are missing','Twisting builds ahead of the fork until unwinding stalls','Okazaki fragments are made but never joined together'],a:2,x:'Topoisomerase relieves the twist that builds up in front of the fork as helicase unwinds. Without it the DNA ahead overwinds and the fork stalls.',w:['That is what happens without single-strand binding proteins.','That is what happens without primase.','','That is what happens without ligase.']},
+ {tp:'ini',st:3,q:'Why are single-strand binding proteins needed behind the helicase?',o:['They relieve the twisting that builds up ahead of the fork','They keep the separated strands from pairing back up','They lay down short RNA starting points for polymerase','They check each new base pair and remove mismatches'],a:1,x:'Separated strands would re-anneal. Single-strand binding proteins hold them apart so their bases stay exposed as templates.',w:['That is topoisomerase’s job, and it works ahead of the fork, not behind it.','','That is primase.','That is DNA polymerase’s proofreading.']},
+ {tp:'elo',st:4,q:'Why does DNA polymerase need an RNA primer before it can start?',o:['It can only add nucleotides to an existing 3′–OH end','It can only read RNA templates, not DNA templates','It needs the primer to unwind the strands in front of it','It uses the primer’s energy to power each new bond'],a:0,x:'DNA polymerase extends a strand; it cannot start one. The primer provides the first 3′–OH for it to build on.',w:['','DNA polymerase reads DNA templates. The primer is a starting point, not a template.','Unwinding is helicase’s job.','The energy comes from the incoming nucleotides (their phosphates), not the primer.']},
+ {tp:'elo',st:5,q:'To which end of a growing strand does DNA polymerase add nucleotides, and so which way does the strand grow?',o:['The 5′ phosphate end, so it grows 3′→5′','Either end, depending on which template it reads','The 3′–OH end, so it grows 3′→5′','The 3′–OH end, so it grows 5′→3′'],a:3,x:'New nucleotides attach to the 3′–OH of the last nucleotide. Adding at the 3′ end means the strand runs 5′ (start) to 3′ (growing end).',w:['Nucleotides are never added at the 5′ end.','The rule is the same on both templates; only the direction across the page changes.','Adding to the 3′ end makes the 3′ end the growing end, so the strand grows 5′→3′, not 3′→5′.','']},
+ {tp:'ll',st:6,kind:'tap',tap:'3end',q:'Tap the 3′ end of the new leading strand.',x:'The leading strand grows toward the fork, so its 3′ (growing) end is the end nearest the fork. Its 5′ end is back at the origin, where its primer was laid.'},
+ {tp:'elo',st:5,q:'A template segment reads 3′-TACGGA-5′. Which new strand will DNA polymerase build on it?',o:['5′-TACGGA-3′','3′-ATGCCT-5′','5′-ATGCCT-3′','5′-AUGCCU-3′'],a:2,x:'Pair each base (T–A, A–T, C–G, G–C) and keep the strands antiparallel: the new strand runs 5′→3′ opposite the template’s 3′→5′.',w:['That copies the template’s letters instead of pairing with them.','The bases are right, but the labels make the new strand run the same direction as the template (parallel). It must be antiparallel.','','U belongs in RNA. DNA polymerase builds DNA, which uses T.']},
+ {tp:'elo',st:5,q:'A nucleotide is missing the –OH group on its 3′ carbon. What happens after DNA polymerase adds it to a growing strand?',o:['The strand cannot be extended past it','The strand keeps growing, only more slowly','The next nucleotide is added to its 5′ end instead','The strand grows from both ends to make up for it'],a:0,x:'The next nucleotide must bond to a 3′–OH. With no 3′–OH, there is nothing to attach to, so that strand stops growing.',w:['','Speed is not the issue. Without a 3′–OH, no bond can form at all.','Its 5′ end is already bonded into the strand, and polymerase never adds at 5′ ends.','Strands only ever grow at their 3′ end.']},
+ {tp:'ll',st:7,q:'Why is the lagging strand made in pieces?',o:['Its template must be read 5′→3′, which only works in short bursts','It can only grow 5′→3′, which there means away from the fork','Primase runs low on RNA, so polymerase must stop and wait','Helicase opens that template more slowly than the other one'],a:1,x:'Both new strands grow 5′→3′. On the lagging template that direction points away from the fork, so polymerase keeps running out of template and must restart near the fork with a new primer.',w:['Both templates are read 3′→5′. The difference is direction relative to the fork.','','Primers are not in short supply. A new one is needed because each piece runs away from the fork.','Helicase opens both templates at the same time, at the same fork.']},
+ {tp:'ll',st:7,q:'At one fork, the two new strands are built in opposite directions across the page. Why?',o:['One polymerase builds 5′→3′ and the other builds 3′→5′','Helicase pushes one polymerase forward and the other backward','The templates are antiparallel, and both new strands grow 5′→3′','The leading strand is DNA, while the lagging strand is RNA'],a:2,x:'Same rule, opposite templates: every new strand grows 5′→3′, and because the templates run in opposite directions, the two polymerases travel in opposite directions.',w:['No DNA polymerase builds 3′→5′.','The direction comes from the template, not from helicase pushing.','','Both new strands are DNA; only the short primers are RNA.']},
+ {tp:'ll',st:6,ns:1,q:'A template strand’s 5′ end points the same way the fork is moving. What will the new strand on that template be?',o:['The leading strand, built toward the fork','The lagging strand, built away from the fork','The leading strand, built away from the fork','The lagging strand, built toward the fork'],a:0,x:'New DNA grows toward its template’s 5′ end. If that is the way the fork moves, the new strand follows the fork continuously: the leading strand.',w:['','That happens when the template’s 5′ end points away from the fork.','Leading strands grow toward the fork, never away from it.','Lagging strands grow away from the fork, never toward it.']},
+ {tp:'ll',st:6,ns:1,q:'On the lagging side of a fork, which end of each Okazaki fragment is closest to the fork?',o:['The 3′ end, because fragments grow toward the fork','The 3′ end, because primase adds to the 3′ end','The 5′ end, because ligase seals that end first','The 5′ end, where its primer was laid near the fork'],a:3,x:'Each fragment starts at a primer laid near the fork (its 5′ end) and grows 5′→3′ away from the fork, so its 3′ end is the far end.',w:['Lagging fragments grow away from the fork, not toward it.','Primase starts each fragment. The primer end is the 5′ end.','Ligase acts last, at nicks. It does not decide which end faces the fork.','']},
+ {tp:'ll',st:6,ns:1,q:'Why can’t DNA polymerase build the lagging strand toward the fork, the way it builds the leading strand?',o:['Helicase blocks polymerase from getting near the fork','Building toward the fork there would mean adding to a 5′ end','Primase has not yet made the lagging template double-stranded','The lagging template must first be joined by ligase'],a:1,x:'On the lagging template, the end of the new strand that faces the fork is its 5′ end. Polymerase can only add to a 3′–OH, so it can only build away from the fork.',w:['Both polymerases work right behind the fork.','','Primase lays short RNA primers. It never makes the template double-stranded.','The template is old DNA. It is not in pieces and needs no ligase.']},
+ {tp:'ll',st:6,ns:1,q:'A template reads 5′→3′ from left to right, and the fork is moving to the left. Which way does the new strand grow, and which strand is it?',o:['To the right; lagging','To the right; leading','To the left; leading','To the left; lagging'],a:2,x:'The template’s 5′ end is on the left, so the new strand grows to the left. The fork also moves left, so the new strand follows the fork: leading.',w:['The new strand grows toward the template’s 5′ end, which is on the left.','The new strand grows toward the template’s 5′ end (left), not to the right.','','It grows the same way the fork moves, so it is leading, not lagging.']},
+ {tp:'ll',st:6,kind:'tap',tap:'lead',q:'Tap the new strand that was built continuously.',x:'The leading strand (top) is one long continuous strand that grew toward the fork from a single primer.'},
+ {tp:'ll',st:8,q:'One fork copies a long stretch of DNA. Which describes the RNA primers it needs?',o:['One for each strand, both laid at the origin','Many on the leading strand, and one on the lagging strand','New primers every few hundred bases on both strands','One on the leading strand, and one per Okazaki fragment'],a:3,x:'The leading strand only starts once. The lagging strand restarts for every Okazaki fragment, and every restart needs its own primer.',w:['The lagging strand keeps restarting, so one primer cannot be enough for it.','That is backward: the leading strand is the continuous one.','The leading strand never stops, so it does not need new primers.','']},
+ {tp:'ll',st:8,q:'Which of these is an Okazaki fragment?',o:['A short stretch of new DNA built on the lagging-strand template','A short piece of the leading strand removed during proofreading','The short RNA piece that primase lays at the origin','A stretch of template DNA that helicase has just unwound'],a:0,x:'Okazaki fragments are the short pieces of new DNA that make up the lagging strand before ligase joins them.',w:['','Proofreading removes single wrong nucleotides, not whole pieces.','That is an RNA primer. A fragment starts from a primer but is mostly new DNA.','Unwound template is old DNA, not a newly made piece.']},
+ {tp:'ll',st:1,q:'Replication moves out from the origin in both directions. A template strand that is copied as the leading strand at one fork is copied how at the other fork?',o:['Also as a leading strand, because its sequence is the same','Not at all, because only one fork can use each template','Twice, once by each fork as they move toward each other','As a lagging strand, because that fork moves the opposite way'],a:3,x:'The new strand on a template always grows the same way (toward the template’s 5′ end). One fork moves that way (leading), the other fork moves the opposite way (lagging). Try “Follow the top template” in the Lead vs. lag tab.',w:['Sequence does not decide it. Direction of the fork does.','Each template is copied on both sides of the origin, one side by each fork.','The forks move apart, not toward each other, and each stretch is copied once.','']},
+ {tp:'ll',st:8,kind:'tap',tap:'primer',q:'Tap where primase will lay the next RNA primer.',x:'Primase lays each new lagging-strand primer on the lagging template right behind the fork, where helicase has just exposed fresh template.'},
+ {tp:'elo',st:9,q:'DNA polymerase adds G across from a T in the template. What normally happens next?',o:['The G stays, and ligase cuts it out after the strand is done','The polymerase detects the mismatch, removes the G, and adds A','Helicase rewinds the region so the strands can be copied again','Primase lays a new primer so copying restarts after the G'],a:1,x:'DNA polymerase proofreads: it senses the mismatch, removes the wrong nucleotide, and puts in the correct one (A pairs with T).',w:['Ligase seals nicks; it does not remove mismatched bases.','','Helicase only unwinds; it does not rewind DNA to retry.','Primers start strands; they do not fix errors.']},
+ {tp:'elo',st:9,q:'Which situation results in a mutation?',o:['A mismatch that DNA polymerase catches and replaces','An RNA primer that is removed and replaced with DNA','A mismatch that is missed and never repaired','An Okazaki fragment that ligase joins to its neighbor'],a:2,x:'An error becomes a mutation only if it is never fixed. Then it is copied into every later copy of that DNA.',w:['A caught and replaced error leaves the correct sequence, so no mutation.','Primer replacement is a normal step and leaves the correct DNA sequence.','','Joining fragments is a normal step, not an error.']},
+ {tp:'ter',st:10,q:'After an RNA primer is removed, what fills in the gap it leaves?',o:['RNA nucleotides, added again by primase','Nothing, so a short gap remains in the strand','Ligase, which stretches the ends to meet','DNA nucleotides, added by a DNA polymerase'],a:3,x:'A DNA polymerase replaces the primer with DNA nucleotides. Ligase then seals the last nick in the backbone.',w:['The point is to replace the RNA with DNA, not put RNA back.','The gap is filled; a missing stretch would be a hole in the copy.','Ligase only forms the final backbone bond at a nick. It does not add nucleotides.','']},
+ {tp:'ter',st:11,q:'What does DNA ligase do?',o:['Seals the backbone between two pieces of DNA','Removes RNA primers and replaces them with DNA','Adds nucleotides to the 3′ end of each fragment','Pairs new bases with the bases of the template'],a:0,x:'Ligase forms the missing bond in the sugar-phosphate backbone at each nick, joining Okazaki fragments into one strand.',w:['','That is a DNA polymerase.','That is DNA polymerase.','Base pairing happens as DNA polymerase adds each nucleotide.']},
+ {tp:'ter',st:11,kind:'tap',tap:'nick',q:'Tap a spot where DNA ligase still needs to act.',x:'Ligase acts at nicks: the breaks in the backbone left where a replaced primer meets the next piece of DNA.'},
+ {tp:'ter',st:8,kind:'order',q:'Put these events in order for making and finishing ONE Okazaki fragment.',items:['Helicase exposes a new stretch of template','Primase lays an RNA primer near the fork','DNA polymerase builds away from the fork','The next primer is replaced with DNA','Ligase seals the nick'],x:'Template first, then a primer, then DNA polymerase builds until it reaches the previous piece. That piece’s primer is swapped for DNA, and ligase seals the nick left behind.'},
+ {tp:'ll',st:6,q:'Why does the leading strand need only one RNA primer?',o:['Its template is read 5′→3′, so no starting point is needed','Primase can only reach the leading template one time','It follows the fork, so it never runs out of template','Its primer is made of DNA, so it is never removed'],a:2,x:'The leading strand grows toward the fork, and the fork keeps exposing more template ahead of it, so polymerase never has to stop and restart.',w:['Both templates are read 3′→5′, and every new strand needs a primer to start.','Primase could reach it; there is simply no need to restart.','','All primers are RNA, and all are removed.']},
+ {tp:'big',st:7,q:'Which statement about the leading and lagging strands is true?',o:['The lagging strand is built 3′→5′, so it takes longer','Both grow 5′→3′; they differ in direction relative to the fork','The leading strand is finished first, then the lagging begins','Only the leading strand ends up in the new DNA molecules'],a:1,x:'One rule (5′→3′) for both. Because the templates are antiparallel, one strand grows toward the fork and the other away from it.',w:['No new strand is ever built 3′→5′.','','Both are built at the same time, at the same fork.','Both new strands end up in the copies, one in each molecule.']}];
+RQ.forEach(q=>{if(q.st>=6&&!q.ns)q.st++;});
+const rvS=store.get('rv2',{});let rvI=store.get('rvI',0),ordPick=[];
+const tv={};
+function reviewState(){const st=stateAt(10.99);st.enz=st.enz.filter(z=>z.id==='hel'||z.id==='topo');st.flash=[];st.T=10.99;return st;}
+const TAPZ={
+  '3end':(x,y)=>{const e=reviewState().lead.end;return Math.hypot(x-e,y-(YT+G))<32?1:(Math.hypot(x-X0,y-(YT+G))<40?-1:0);},
+  lead:(x,y)=>{const e=reviewState().lead.end;return(x>X0-4&&x<e+8&&Math.abs(y-(YT+G))<18)?1:(x>X0-4&&x<640&&Math.abs(y-(YB-G))<18)?-1:0;},
+  primer:(x,y)=>{const st=reviewState();if(x>640&&x<714){const Y=yy(x,st);return(Math.abs(y-Y[3])<34&&y>YM)?1:-1;}return Math.hypot(x-(FR[2].s-14),y-(YB-G))<40||y>YM&&x<640?-1:0;},
+  nick:(x,y)=>{const pts=[[X0+P,YT+G],[FR[0].s-P,YB-G],[FR[1].s-P,YB-G]];return pts.some(([a,b])=>Math.hypot(x-a,y-b)<26)?1:0;}};
+const TAPANS={'3end':[[625,YT+G]],lead:[],primer:[[676,342]],nick:[[X0+P,YT+G],[FR[0].s-P,YB-G],[FR[1].s-P,YB-G]]};
+function drawTap(Q,cv){const v=cv.__v||(cv.__v=makeView(cv,1000,470,'tap',()=>drawTap(Q,cv)));v.size();v.begin();const c=v.c,st=reviewState();drawScene(c,st);
+  const lx=14,ly=455;c.save();c.lineWidth=6.5;c.strokeStyle=css('--old');c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+26,ly);c.stroke();label(c,'old (template)',lx+32,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--new');c.beginPath();c.moveTo(lx+140,ly);c.lineTo(lx+166,ly);c.stroke();label(c,'new DNA',lx+172,ly+5,'left',css('--soft'),13);c.strokeStyle=css('--rna');c.lineWidth=8;c.beginPath();c.moveTo(lx+252,ly);c.lineTo(lx+278,ly);c.stroke();label(c,'RNA primer',lx+284,ly+5,'left',css('--soft'),13);c.restore();
+  banner(c,'fork moves →',800,120,css('--gold'),'#1d2a44',14);label(c,'3′',14,YT-12,'left',css('--old'),17,800);label(c,'5′',14,YB+28,'left',css('--old'),17,800);
+  const S=rvS[RQ.indexOf(Q)];if(S){if(S.pt){c.strokeStyle=S.ok?css('--acc'):'#c92a2a';c.lineWidth=3;c.beginPath();c.arc(S.pt[0],S.pt[1],14,0,7);c.stroke();}
+    c.strokeStyle=css('--acc');c.lineWidth=4;if(Q.tap==='lead'){c.beginPath();c.roundRect(X0-6,YT+G-16,630-X0+6,32,12);c.stroke();}TAPANS[Q.tap].forEach(([x,y])=>{c.beginPath();c.arc(x,y,24,0,7);c.stroke();});}
+  return v;}
+function showQ(){const Q=RQ[rvI],S=rvS[rvI],box=$('rvq');const n=RQ.length,done=Object.keys(rvS).length;$('rvp').textContent=`Question ${rvI+1} of ${n} · ${done} answered`;$('rvbar').style.width=(done/n*100)+'%';
+  let h=`<div class="rvq"><h3>${Q.q}</h3>`;
+  if(!Q.kind){h+=`<div class="rvo">${Q.o.map((o,j)=>{let cls='';if(S){if(j===Q.a)cls='right';else if(S.picks.includes(j))cls='wrong';}return`<button type="button" data-j="${j}" class="${cls}" ${S&&S.solved?'disabled':''}><b>${'ABCD'[j]}</b><span>${o}</span></button>`;}).join('')}</div>`;}
+  if(Q.kind==='tap')h+=`<div class="tapfig"><canvas id="tapc" aria-label="Replication fork figure for tapping"></canvas></div><p style="margin:0;color:var(--soft);font-size:14px">${S&&S.solved?'':'Tap directly on the figure.'}</p>`;
+  if(Q.kind==='order'){const sel=S&&S.solved?S.order:ordPick;const pool=Q.items.map((t,j)=>j).sort((a,b)=>((a*7+3)%5)-((b*7+3)%5));
+    h+=`<div class="seq">${sel.length?sel.map((j,k)=>`<span class="${S&&S.solved&&!S.ok&&j!==k?'bad':''}">${k+1}. ${Q.items[j]}</span>`).join(''):'<em>Tap the events below in order.</em>'}</div><div class="pool">${pool.filter(j=>!sel.includes(j)).map(j=>`<button type="button" data-o="${j}">${Q.items[j]}</button>`).join('')}</div>${S&&S.solved?'':`<div class="seqtools"><button type="button" id="ordU">Undo</button><button type="button" id="ordC" ${sel.length<Q.items.length?'disabled':''}>Check order</button></div>`}`;}
+  if(S&&S.solved){const ok=S.ok,pick=S.picks?S.picks[0]:null;let why=Q.x;if(!Q.kind&&!ok&&Q.w&&Q.w[pick])why=`<b>About ${'ABCD'[pick]}:</b> ${Q.w[pick]}<br><b>Why ${'ABCD'[Q.a]} is right:</b> ${Q.x}`;
+    if(Q.kind==='order'&&!ok)why=`Correct order: ${Q.items.map((t,k)=>`${k+1}. ${t}`).join(' → ')}<br>${Q.x}`;
+    h+=`<div class="rvx ${ok?'':'no'}"><p><b>${ok?'Correct on the first try.':'Not on the first try.'}</b> ${why}</p><button type="button" id="seeStep">See step ${Q.st} in the model</button></div>`;}
+  box.innerHTML=h+'</div>';
+  box.querySelectorAll('.rvo button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;const s=rvS[rvI]||(rvS[rvI]={picks:[]});if(s.solved)return;s.picks.push(j);s.ok=s.picks[0]===Q.a;s.solved=true;store.set('rv2',rvS);showQ();});
+  if(Q.kind==='tap'){const cv=$('tapc');requestAnimationFrame(()=>{const v=drawTap(Q,cv);cv.onclick=e=>{if(rvS[rvI]&&rvS[rvI].solved)return;const[x,y]=v.toV(e.clientX,e.clientY);const r=TAPZ[Q.tap](x,y);rvS[rvI]={picks:[r],ok:r===1,solved:true,pt:[x,y]};store.set('rv2',rvS);showQ();};});}
+  if(Q.kind==='order'){box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ordPick.push(+b.dataset.o);showQ();});const u=$('ordU');if(u)u.onclick=()=>{ordPick.pop();showQ();};const c2=$('ordC');if(c2)c2.onclick=()=>{rvS[rvI]={order:ordPick.slice(),ok:ordPick.every((j,k)=>j===k),solved:true};ordPick=[];store.set('rv2',rvS);showQ();};}
+  const ss=$('seeStep');if(ss)ss.onclick=()=>{tab('tabS');$('intro').classList.add('zoom');go(Q.st,true);};
+  $('rvback').disabled=rvI===0;$('rvnext').textContent=rvI===n-1?'See my results card':'Next ▶';store.set('rvI',rvI);}
+$('rvback').onclick=()=>{if(rvI>0){rvI--;ordPick=[];showQ();}};$('rvnext').onclick=()=>{if(rvI<RQ.length-1){rvI++;ordPick=[];showQ();}else openCard();};
+new ResizeObserver(()=>{const cv=$('tapc');if(cv&&!$('secR').hidden)drawTap(RQ[rvI],cv);}).observe($('secR'));
+
+/* =============== EXTENSION =============== */
+const ax=(x0,y0,w,h)=>`<line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0+h}" stroke="#111" stroke-width="1.4"/><line x1="${x0}" y1="${y0+h}" x2="${x0+w}" y2="${y0+h}" stroke="#111" stroke-width="1.4"/>`;
+function lineFig(o){const x0=70,y0=18,w=380,h=200;const X=v=>x0+(v-o.x[0])/(o.x[1]-o.x[0])*w,Y=v=>y0+h-(v-o.y[0])/(o.y[1]-o.y[0])*h;let s=`<svg viewBox="0 0 480 290" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="13" fill="#111">`+ax(x0,y0,w,h);
+  o.xt.forEach(t=>s+=`<line x1="${X(t)}" y1="${y0+h}" x2="${X(t)}" y2="${y0+h+5}" stroke="#111"/><text x="${X(t)}" y="${y0+h+19}" text-anchor="middle">${t}</text>`);
+  o.yt.forEach(t=>s+=`<line x1="${x0-5}" y1="${Y(t)}" x2="${x0}" y2="${Y(t)}" stroke="#111"/><text x="${x0-8}" y="${Y(t)+4}" text-anchor="end">${t}</text>`);
+  s+=`<text x="${x0+w/2}" y="${y0+h+40}" text-anchor="middle" font-weight="700">${o.xl}</text><text transform="translate(18 ${y0+h/2}) rotate(-90)" text-anchor="middle" font-weight="700">${o.yl}</text>`;
+  if(o.ev)s+=`<line x1="${X(o.ev[0])}" y1="${y0}" x2="${X(o.ev[0])}" y2="${y0+h}" stroke="#555" stroke-dasharray="4 3"/><text x="${X(o.ev[0])+5}" y="${y0+12}" font-size="12">${o.ev[1]}</text>`;
+  o.s.forEach((se,k)=>{s+=`<polyline points="${se.d.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#111" stroke-width="1.3" ${se.dash?'stroke-dasharray="5 3"':''}/>`;
+    se.d.forEach(p=>{const cx=X(p[0]),cy=Y(p[1]);s+=se.m==='o'?`<circle cx="${cx}" cy="${cy}" r="4.5" fill="#111"/>`:`<rect x="${cx-4.5}" y="${cy-4.5}" width="9" height="9" fill="#fff" stroke="#111" stroke-width="1.4"/>`;});
+    const ly=y0+8+k*18,lx=o.lg||x0+w-170;s+=se.m==='o'?`<circle cx="${lx}" cy="${ly}" r="4.5" fill="#111"/>`:`<rect x="${lx-4.5}" y="${ly-4.5}" width="9" height="9" fill="#fff" stroke="#111" stroke-width="1.4"/>`;s+=`<text x="${lx+10}" y="${ly+4}" font-size="12">${se.n}</text>`;});
+  return s+'</svg>';}
+const barFig=()=>{const x0=80,y0=18,w=330,h=200,Y=v=>y0+h-v/120*h;let s=`<svg viewBox="0 0 480 280" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="13" fill="#111">`+ax(x0,y0,w,h);
+  [0,20,40,60,80,100,120].forEach(t=>s+=`<line x1="${x0-5}" y1="${Y(t)}" x2="${x0}" y2="${Y(t)}" stroke="#111"/><text x="${x0-8}" y="${Y(t)+4}" text-anchor="end">${t}</text>`);
+  [['Normal polymerase',1,'#bbb'],['Proofreading turned off',100,'#444']].forEach(([n,v,f],k)=>{const bx=x0+50+k*150;s+=`<rect x="${bx}" y="${Y(v)}" width="80" height="${y0+h-Y(v)}" fill="${f}" stroke="#111" stroke-width="1.2"/><line x1="${bx+40}" y1="${Y(v*1.12)}" x2="${bx+40}" y2="${Y(v*.88)}" stroke="#111" stroke-width="1.3"/><line x1="${bx+34}" y1="${Y(v*1.12)}" x2="${bx+46}" y2="${Y(v*1.12)}" stroke="#111"/><text x="${bx+40}" y="${Y(v*1.12)-6}" text-anchor="middle" font-weight="700">${v}</text><text x="${bx+40}" y="${y0+h+19}" text-anchor="middle">${n}</text>`;});
+  return s+`<text transform="translate(22 ${y0+h/2}) rotate(-90)" text-anchor="middle" font-weight="700">Errors per 10 million nucleotides</text><text x="${x0+w/2}" y="${y0+h+42}" text-anchor="middle" font-weight="700">Strain</text></svg>`;};
+const tubeFig=()=>{let s=`<svg viewBox="0 0 480 270" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="13" fill="#111">`;const yL=90,yH=150,yHv=210;
+  [['Light (¹⁴N/¹⁴N)',yL],['Hybrid (¹⁵N/¹⁴N)',yH],['Heavy (¹⁵N/¹⁵N)',yHv]].forEach(([t,y])=>s+=`<text x="118" y="${y+4}" text-anchor="end" font-size="12">${t}</text><line x1="124" y1="${y}" x2="460" y2="${y}" stroke="#999" stroke-dasharray="3 4"/>`);
+  [['Generation 0',[[yHv,1]]],['Generation 1',[[yH,1]]],['Generation 2',[[yH,1],[yL,1]]]].forEach(([n,b],k)=>{const x=170+k*105;s+=`<rect x="${x}" y="40" width="54" height="200" rx="14" fill="#fff" stroke="#111" stroke-width="1.6"/><text x="${x+27}" y="30" text-anchor="middle" font-weight="700">${n}</text>`;b.forEach(([y,a])=>s+=`<rect x="${x+5}" y="${y-5}" width="44" height="10" rx="3" fill="#111" fill-opacity="${a}"/>`);});
+  return s+`<text x="300" y="262" text-anchor="middle" font-size="12">top of tube = less dense · bottom = more dense</text></svg>`;};
+const EX=[
+ {n:'Unjoined pieces',k:'CASE 1 · ligase',h:'A ligase that stops working when it is warm',bg:'Some bacteria carry a mutant DNA ligase that works normally at 30 °C but stops working at 42 °C.',me:'Normal bacteria and mutant bacteria were grown at 42 °C. Newly made DNA was tagged, and the percent of new DNA still in short pieces was measured 1, 2, 5 and 10 minutes after tagging.',
+  fig:()=>lineFig({x:[0,10],y:[0,80],xt:[0,2,4,6,8,10],yt:[0,20,40,60,80],xl:'Time after tagging (min)',yl:'New DNA in short pieces (%)',lg:250,s:[{n:'Normal ligase',m:'o',d:[[1,60],[2,35],[5,12],[10,5]]},{n:'Mutant ligase (42 °C)',m:'s',d:[[1,62],[2,60],[5,58],[10,57]]}]}),
+  cap:'Figure 1. Percent of newly made DNA found in short pieces over time. Simulated data based on classic experiments with ligase-deficient bacteria.',
+  q:[{q:'At 10 minutes, why does the mutant still have most of its new DNA in short pieces?',o:['Its Okazaki fragments are never joined into long strands','It lays extra primers, so its fragments are cut shorter','Its helicase cannot open the fork, so only short pieces form','It copies both strands in pieces instead of only one'],a:0,x:'Normal cells join their fragments within minutes, so the percent in short pieces drops. In the mutant, the fragments are made but never sealed, so the percent stays high.'},
+     {q:'Most of the short pieces in the mutant come from which new strand?',o:['The leading strand, since it is made first','The lagging strand, since it is made in fragments','Both strands equally, since both grow 5′→3′','Neither strand; they are leftover RNA primers'],a:1,x:'Only the lagging strand is built in pieces (Okazaki fragments) that need ligase to join them.'},
+     {q:'At 1 minute, both groups have about 60% of their new DNA in short pieces. What does this show?',o:['Ligase is the enzyme that makes Okazaki fragments','The mutant cannot make Okazaki fragments until later','Short pieces at 1 minute are mostly broken template DNA','Both make fragments normally; only the joining step fails'],a:3,x:'The two groups start out the same, so fragment-making is normal in the mutant. The difference appears later, at the step ligase controls: joining.'}]},
+ {n:'Twisted to a stop',k:'CASE 2 · topoisomerase',h:'An antibiotic that blocks bacterial topoisomerase',bg:'Some antibiotics work by blocking a bacterial topoisomerase.',me:'One flask of bacteria received the drug at time 0 and another flask received none. The rate of new DNA synthesis was measured over 30 minutes, as a percent of the starting rate.',
+  fig:()=>lineFig({x:[-2,30],y:[0,120],xt:[0,5,10,15,20,25,30],yt:[0,20,40,60,80,100,120],xl:'Time (min)',yl:'DNA synthesis rate (% of start)',ev:[0,'drug added'],lg:250,s:[{n:'No drug',m:'s',dash:1,d:[[0,100],[5,101],[10,98],[20,100],[30,102]]},{n:'Drug added',m:'o',d:[[0,100],[5,55],[10,25],[20,8],[30,3]]}]}),
+  cap:'Figure 2. Rate of DNA synthesis with and without the drug. Simulated data based on studies of topoisomerase-blocking antibiotics.',
+  q:[{q:'Why does DNA synthesis drop toward zero after the drug is added?',o:['The drug breaks hydrogen bonds, so the strands fall apart','Without topoisomerase, primers cannot be laid on the lagging strand','Twisting builds up ahead of each fork until unwinding stalls','The drug joins Okazaki fragments before they are finished'],a:2,x:'Helicase keeps unwinding, but the twist ahead of each fork is never released. Once it is too tight, the forks stop moving, and synthesis stops with them.'},
+     {q:'Human cells also have topoisomerase, but this drug barely affects them. What is the best explanation?',o:['Human DNA is copied without ever being unwound first','Human cells copy their DNA only during the G1 phase','Human DNA does not get twisted tighter when it unwinds','The drug fits the shape of the bacterial enzyme only'],a:3,x:'Enzymes are specific to their shapes. The drug binds the bacterial version of the enzyme but not the differently shaped human version.'},
+     {q:'After 30 minutes in the drug, which would you most expect to find in the bacteria?',o:['Partly copied DNA, with forks stuck partway along','Fully copied DNA that still has unsealed nicks','Fully copied chromosomes ready to divide','Long single strands coated with binding proteins'],a:0,x:'The forks stall where the twist became too tight, leaving the DNA only partly copied.'}]},
+ {n:'Error rates',k:'CASE 3 · proofreading',h:'Turning off proofreading',bg:'Scientists made bacteria whose DNA polymerase still builds DNA but can no longer proofread.',me:'Both strains copied the same gene many times. The copies were sequenced, and errors were counted per 10 million nucleotides added.',
+  fig:barFig,cap:'Figure 3. Mean errors per 10 million nucleotides added (error bars: ±12%). Simulated data based on measured polymerase error rates.',
+  q:[{q:'Which conclusion do the data support?',o:['Without proofreading, polymerase adds the wrong base most of the time','Proofreading lowers the error rate about 100-fold','Proofreading makes DNA polymerase work about 100 times faster','Proofreading matters only on the lagging strand'],a:1,x:'1 versus 100 errors per 10 million nucleotides is a 100-fold difference. Even without proofreading, errors are rare (100 in 10 million).'},
+     {q:'About how many errors would the strain WITHOUT proofreading make while adding 50 million nucleotides?',o:['5','50','500','5,000'],a:2,x:'100 errors per 10 million × 5 (for 50 million) = 500 errors. The normal strain would make about 5.'},
+     {q:'Even with proofreading, a few errors remain in each copy. What happens to an error that is never repaired?',o:['It is removed when the RNA primers are replaced','It is fixed automatically in the next S phase','It changes only the RNA primer, not the DNA','It becomes a mutation copied into later DNA'],a:3,x:'An unrepaired error is now part of the sequence. Next S phase it serves as a template, so the change is copied: a mutation.'}]},
+ {n:'Heavy and light DNA',k:'CASE 4 · semiconservative',h:'Testing how DNA is copied',bg:'Two ideas were once possible. Conservative: the original molecule stays together and the copy is all new. Semiconservative: each copy has one old and one new strand.',me:'Bacteria grew for many generations with heavy nitrogen (¹⁵N), so all their DNA was heavy. They were moved to normal light nitrogen (¹⁴N). After each round of replication, DNA was spun in a tube so it settled by density.',
+  fig:tubeFig,cap:'Figure 4. DNA band positions after 0, 1 and 2 rounds of replication in ¹⁴N. In generation 2, the two bands hold equal amounts of DNA. Diagram based on the Meselson–Stahl experiment (1958).',
+  q:[{q:'After one generation, all the DNA forms one band halfway between heavy and light. Which model does this rule out?',o:['Conservative: one molecule all old, the other all new','Semiconservative: each molecule half old and half new','Both models, since neither predicts a middle band','Neither model, since both predict a middle band'],a:0,x:'Conservative copying would give two bands (one heavy, one light). A single hybrid band is what semiconservative copying predicts.'},
+     {q:'Why does a light band appear after two generations?',o:['The heavy strands break down and are replaced by light ones','Light strands made in generation 1 now serve as templates','Some molecules are copied conservatively in the second round','Heavy nitrogen slowly changes into light nitrogen over time'],a:1,x:'Each hybrid molecule separates. Its heavy strand pairs with a new light strand (hybrid), and its light strand pairs with a new light strand (light).'},
+     {q:'Predict generation 3. What fraction of the DNA molecules will be in the hybrid band?',o:['All of them','One half','One quarter','None of them'],a:2,x:'The 2 original heavy strands always end up in hybrid molecules. After 3 rounds there are 8 molecules, so 2 of 8 = one quarter are hybrid.'}]}];
+let exC=store.get('exC',0),exI=store.get('exI',0);const exS=store.get('ex',{});
+function exRender(){const C=EX[exC];$('exCases').innerHTML=EX.map((e,j)=>`<button type="button" data-c="${j}" aria-current="${j===exC}" class="${e.q.every((_,k)=>exS[j+'-'+k])?'fin':''}">${j+1}. ${e.n}</button>`).join('');
+  $('exCases').querySelectorAll('button').forEach(b=>b.onclick=()=>{exC=+b.dataset.c;exI=0;store.set('exC',exC);exRender();});
+  $('exBrief').innerHTML=`<div class="kick">${C.k}</div><h3>${C.h}</h3><p><b>Background.</b> ${C.bg}</p><p><b>Method.</b> ${C.me}</p><figure>${C.fig()}<figcaption>${C.cap}</figcaption></figure>`;
+  const Q=C.q[exI],key=exC+'-'+exI,S=exS[key];
+  let h=`<div class="exprog"><span>Question ${exI+1} of ${C.q.length}</span><span>${C.q.filter((_,k)=>exS[exC+'-'+k]).length} answered</span></div><h3>${Q.q}</h3><div class="rvo">${Q.o.map((o,j)=>{let cls='';if(S){if(j===Q.a)cls='right';else if(S.pick===j)cls='wrong';}return`<button type="button" data-j="${j}" class="${cls}" ${S?'disabled':''}><b>${'ABCD'[j]}</b><span>${o}</span></button>`;}).join('')}</div>`;
+  if(S)h+=`<div class="rvx ${S.ok?'':'no'}"><p><b>${S.ok?'Correct on the first try.':'Not on the first try.'}</b> ${Q.x}</p></div>`;
+  h+=`<div class="exnav"><button type="button" id="exB" ${exI===0&&exC===0?'disabled':''}>◀ Back</button><button type="button" id="exN" class="go">${exI<C.q.length-1?'Next ▶':exC<EX.length-1?'Next case ▶':'See my results card'}</button></div>`;
+  $('exQ').innerHTML=h;
+  $('exQ').querySelectorAll('.rvo button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;exS[key]={pick:j,ok:j===Q.a};store.set('ex',exS);exRender();});
+  $('exB').onclick=()=>{if(exI>0)exI--;else if(exC>0){exC--;exI=EX[exC].q.length-1;}store.set('exC',exC);exRender();};
+  $('exN').onclick=()=>{if(exI<C.q.length-1)exI++;else if(exC<EX.length-1){exC++;exI=0;}else{openCard();return;}store.set('exC',exC);exRender();};}
+
+/* =============== RESULTS CARD =============== */
+function openCard(){$('cardModal').hidden=false;$('cardName').value=store.get('ini','');$('cardPer').value=store.get('per','');cardBody();}
+function cardBody(){const ini=($('cardName').value||'').toUpperCase().trim(),per=$('cardPer').value.trim();store.set('ini',ini);store.set('per',per);
+  const ans=RQ.map((q,j)=>rvS[j]).filter(Boolean),rc=ans.filter(s=>s.ok).length;
+  const exA=Object.values(exS),ec=exA.filter(s=>s.ok).length;const dfirst=dr.first;const kn=Object.keys(kRec).length,kok=Object.values(kRec).filter(r=>r.ok).length;
+  const rows=Object.entries(TOP).map(([k,n])=>{const qs=RQ.map((q,j)=>[q,j]).filter(([q])=>q.tp===k),a=qs.filter(([q,j])=>rvS[j]),ok=a.filter(([q,j])=>rvS[j].ok).length;const p=a.length?ok/a.length:null;const chip=p==null?'<span class="chip n">not tried</span>':p>=.8?'<span class="chip g">Got it</span>':p>=.5?'<span class="chip y">Almost</span>':'<span class="chip r">Review</span>';
+    return`<tr><td class="n">${n}</td><td><div class="rcbar"><i style="width:${p==null?0:p*100}%;background:${p==null?'#ccc':p>=.8?'#1f8a4c':p>=.5?'#e6a700':'#c92a2a'}"></i></div></td><td class="s">${ok}/${qs.length}</td><td>${chip}</td></tr>`;}).join('');
+  const miss=RQ.map((q,j)=>[q,j]).filter(([q,j])=>rvS[j]&&!rvS[j].ok);const steps=[...new Set(miss.map(([q])=>q.st))].sort((a,b)=>a-b);
+  $('cardBody').innerHTML=`<div class="rc"><div class="rchead"><div><div class="rckick">DNA REPLICATION · RESULTS CARD</div><div class="rcname ${ini?'':'empty'}">${ini||'Type your initials above'}</div><div class="rcmeta">${per?'Period '+per+' · ':''}${new Date().toLocaleDateString()}</div></div><div class="rcbig"><b>${rc}/${RQ.length}</b><small>review, first try</small></div></div>
+   ${ans.length<RQ.length?`<div class="rcwarn">${RQ.length-ans.length} review question${RQ.length-ans.length===1?'':'s'} not answered yet.</div>`:''}
+   <div class="rcscores"><span>Lead vs. lag drill: <b>${dfirst?dfirst.sc+'/10':'not finished'}</b></span><span>Knockout lab: <b>${kn}/6 run, ${kok} predicted</b></span><span>Extension: <b>${ec}/${exA.length||0}</b>${exA.length<12?` <small>(of 12)</small>`:''}</span></div>
+   <table class="rctopics">${rows}</table>
+   ${steps.length?`<div class="rcrev"><p><b>Look again at these steps:</b></p>${steps.map(s=>`<button type="button" data-s="${s}">Step ${s}: ${STEPS[s].t}</button>`).join('')}</div>`:''}
+   <div class="rcfoot">Screenshot this card and turn it in as your teacher directs.</div></div>`;
+  $('cardBody').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{$('cardModal').hidden=true;tab('tabS');$('intro').classList.add('zoom');go(+b.dataset.s,true);});}
+$('cardName').oninput=cardBody;$('cardPer').oninput=cardBody;$('cardClose').onclick=()=>$('cardModal').hidden=true;$('rvCard').onclick=openCard;$('exCard').onclick=openCard;
+/* key modal */
+const sw=(col,w,dash)=>`<svg viewBox="0 0 52 30"><line x1="4" y1="15" x2="48" y2="15" stroke="${col}" stroke-width="${w}"/>${dash?'<line x1="6" y1="15" x2="46" y2="15" stroke="#fff" stroke-width="2" stroke-dasharray="2 4"/>':''}</svg>`;
+const bl=col=>`<svg viewBox="0 0 52 30"><ellipse cx="26" cy="15" rx="20" ry="12" fill="${col}"/></svg>`;
+$('key').innerHTML=[[sw('var(--old)',6),'Old strand (template)'],[sw('var(--new)',6),'New DNA (leading strand in tab 2)'],[sw('var(--lag)',6),'New DNA, lagging strand (tab 2)'],[sw('var(--rna)',8,1),'RNA primer'],[bl('#e6a700'),'Helicase'],[bl('#7b5cc4'),'Topoisomerase'],[`<svg viewBox="0 0 52 30"><circle cx="14" cy="15" r="7" fill="#4dabf7"/><circle cx="38" cy="15" r="7" fill="#4dabf7"/></svg>`,'Single-strand binding proteins'],[bl('#e64980'),'Primase'],[bl('#f08c00'),'DNA polymerase'],[bl('#d9a54a'),'DNA polymerase that replaces primers'],[bl('#0ca678'),'DNA ligase']].map(([s,t])=>`${s}<span>${t}</span>`).join('');
+$('try').innerHTML=['Step 6 is the key: find each template’s 5′ end, then decide which way its new strand must grow.','Pause at step 7 and step 9. Which strand needed more primers, and why?','In step 5, find the 3′–OH. What would happen if it were missing?','In the Lead vs. lag tab, follow only the top template. Why is it leading on one side and lagging on the other?','Before each knockout run, say your prediction out loud and give a reason.'].map(t=>`<li>${t}</li>`).join('');
+$('lim').textContent='Model simplifications: enzymes are drawn much larger than real scale and spread out so you can see each one. Real Okazaki fragments are hundreds to thousands of nucleotides long, and the real fork moves much faster. In cells, the enzymes at a fork work together as one large complex.';
+$('keyBtn').onclick=()=>$('keyModal').hidden=false;$('keyClose').onclick=()=>$('keyModal').hidden=true;
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=true;}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.hidden=true);});
+/* start */
+if(store.get('intro',0)){$('intro').classList.add('zoom');}
+const t0=store.get('tab','tabS');if(t0!=='tabS')tab(t0);
+Object.assign(window.__dna,{RQ,EX,tab,kState,drawLab,bubPieces,drawBub,drillPieces,geo,dr,newSet,drawDrill,openCard,showQ,TAPZ,reviewState,setBu:v=>{bu=v;drawBub();},setK:(k,T)=>{kSel=k;kT=T;kUI();drawLab();},setRv:i=>{rvI=i;showQ();},setEx:(c,i)=>{exC=c;exI=i;exRender();},drill:(i)=>{dr.i=i;drawDrill();}});
+
+}
+</script>
+</body>
+</html>
