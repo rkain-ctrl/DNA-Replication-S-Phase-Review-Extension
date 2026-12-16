@@ -36,7 +36,7 @@ h3 small{font:400 12px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
 input[type=range]{width:130px;accent-color:var(--acc);height:44px}
 .stage{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 256px;gap:10px;padding:10px 12px}
 .col{display:flex;flex-direction:column;min-height:0}
-.fig{position:relative;flex:1;min-height:230px;border-radius:14px;overflow:hidden;background:var(--nuc);border:1px solid var(--line)}
+.fig{position:relative;flex:1;min-height:230px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 95% at 50% 42%,light-dark(#fbfcfe,#121c2e) 0%,var(--nuc) 70%);border:1px solid var(--line)}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 #intro{position:absolute;inset:6px 8px;border-radius:14px;border:1px solid var(--line);background:#fbfcfe;color:#12203a;transition:opacity .7s ease 1.05s;z-index:4;overflow:hidden}
 #intro svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 58px);transform-origin:0 0;transition:transform 1.7s cubic-bezier(.55,0,.25,1)}
@@ -106,7 +106,7 @@ input[type=range]{width:130px;accent-color:var(--acc);height:44px}
 .ll{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;max-width:1300px;margin:0 auto}
 .seg2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .seg2 button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
-.fig2{position:relative;border-radius:14px;overflow:hidden;background:var(--nuc);border:1px solid var(--line);aspect-ratio:1000/440}
+.fig2{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(120% 95% at 50% 42%,light-dark(#fbfcfe,#121c2e) 0%,var(--nuc) 70%);border:1px solid var(--line);aspect-ratio:1000/440}
 .fig2 canvas{position:absolute;inset:0;width:100%;height:100%}
 .ctl{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .ctl label{display:flex;gap:6px;align-items:center;font-size:15px}
@@ -166,7 +166,7 @@ input[type=range]{width:130px;accent-color:var(--acc);height:44px}
 .rvx p{margin:0 0 10px}
 .rvx.no{border-left-color:#c92a2a}
 .rvx button{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
-.tapfig{position:relative;border-radius:12px;overflow:hidden;background:var(--nuc);border:1px solid var(--line);aspect-ratio:1000/470;margin-bottom:8px;cursor:crosshair}
+.tapfig{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(120% 95% at 50% 42%,light-dark(#fbfcfe,#121c2e) 0%,var(--nuc) 70%);border:1px solid var(--line);aspect-ratio:1000/470;margin-bottom:8px;cursor:crosshair}
 .tapfig canvas{position:absolute;inset:0;width:100%;height:100%}
 .seq{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border:2px dashed var(--line);border-radius:12px;margin-bottom:12px;align-items:center}
 .seq span{padding:8px 12px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:15px}
@@ -417,6 +417,19 @@ const cache={};let fno=0,cacheF=-1;
 function css(n){if(cacheF!==fno){for(const k in cache)delete cache[k];cacheF=fno;}if(!(n in cache)){probe.style.color=`var(${n})`;cache[n]=getComputedStyle(probe).color;}return cache[n];}
 const rgba=(c,a)=>c.startsWith('rgba')?c.replace(/[\d.]+\)$/,a+')'):c.replace('rgb(','rgba(').replace(')',`,${a})`);
 window.__boxes=[];
+/* ---- professional drawing helpers: shaded tubes, base-coloured pairs, protein shapes ---- */
+const pcol=s=>s.match(/[\d.]+/g).map(Number);
+function shade(col,f){const[r,g,b,a]=pcol(col);return `rgba(${Math.round(r*f)},${Math.round(g*f)},${Math.round(b*f)},${a==null?1:a})`;}
+const BASEC={A:'#e07a7c',T:'#dcaa2e',G:'#45a872',C:'#5294d0'},COMPB={A:'T',T:'A',G:'C',C:'G'};
+const SEQ='ATGCCGTAAGCTTACGGATCCATGAGTCAGTTCAAGCGATCGTACG';
+const baseAt=x=>{const i=Math.round((x+8)/13);return SEQ[((i%SEQ.length)+SEQ.length)%SEQ.length];};
+function rung(c,x,y1,y2,b,a){if(a<=0)return;const m=(y1+y2)/2,g=Math.abs(y2-y1)>10?1.4*Math.sign(y2-y1):0;c.save();c.globalAlpha*=a;c.lineWidth=3.6;c.lineCap='butt';
+  c.strokeStyle=BASEC[b];c.beginPath();c.moveTo(x,y1);c.lineTo(x,m-g);c.stroke();c.strokeStyle=BASEC[COMPB[b]];c.beginPath();c.moveTo(x,m+g);c.lineTo(x,y2);c.stroke();c.restore();}
+function stub(c,x,y,dir,b,a){if(a<=0)return;c.save();c.globalAlpha*=a;c.lineWidth=3.6;c.lineCap='butt';c.strokeStyle=BASEC[b];c.beginPath();c.moveTo(x,y);c.lineTo(x,y+dir*10);c.stroke();c.restore();}
+function helRing(c,x,y,a,k){k=k||1;if(a<=0)return;c.save();c.globalAlpha*=a;
+  for(let j=0;j<6;j++){const an=-Math.PI/2+j*Math.PI/3;blob(c,x+Math.cos(an)*14*k,y+Math.sin(an)*25*k,8.6*k,9.6*k,j+2,'#e3a008',1);}c.restore();}
+function topoClamp(c,x,y,a){if(a<=0)return;blob(c,x-11,y,15,27,3,'#7b5cc4',a);blob(c,x+11,y,15,27,5,'#8a6bd1',a);c.save();c.globalAlpha*=a*.55;c.strokeStyle='#3b2470';c.lineWidth=1.6;c.beginPath();c.moveTo(x,y-22);c.quadraticCurveTo(x+2,y,x,y+22);c.stroke();c.restore();}
+
 function AUD(c,t,x,y,w,h){if(!window.__audit||!c.__aud||c.globalAlpha<.25)return;const m=c.getTransform(),d=c.__dpr||1;window.__boxes.push({t,x:(m.a*x+m.e)/d,y:(m.d*y+m.f)/d,w:m.a*w/d,h:m.d*h/d,cv:c.__aud});}
 function label(c,s,x,y,al,col,sz,wt,halo){if(!s)return;c.font=`${wt||700} ${sz||15}px "Atkinson Hyperlegible",sans-serif`;const w=c.measureText(s).width,z=sz||15;AUD(c,s,al==='center'?x-w/2:al==='right'?x-w:x,y-z*.8,w,z);
   c.textAlign=al||'left';c.lineJoin='round';if(halo!==false){c.lineWidth=5;c.strokeStyle=css('--nuc');c.strokeText(s,x,y);}c.fillStyle=col||css('--ink');c.fillText(s,x,y);}
@@ -461,11 +474,15 @@ function newPieces(st){const T=[],B=[],tg=[],bg=[];
     const nx=st.frags[j+1];if(nx&&nx.e!=null&&nx.e<=f.s+.5&&rep===0)bg.push(f.s);});
   return{T,B,tg,bg};}
 const covers=(arr,x)=>arr.some(p=>x>=p.a-1&&x<=p.b+1);
-function strokeRun(c,fn,a,b,col,w,backFn){if(b-a<.5)return;c.lineWidth=w;c.lineCap='butt';let run=[],bk=null;
-  const flush=()=>{if(run.length>1){c.strokeStyle=bk?rgba(col,.4):col;c.beginPath();run.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();}run=run.length?[run[run.length-1]]:[];};
+function strokeRun(c,fn,a,b,col,w,backFn,plain){if(b-a<.5)return;c.lineCap='butt';c.lineJoin='round';let run=[],bk=null;
+  const flush=()=>{if(run.length>1){const path=()=>{c.beginPath();run.forEach((p,j)=>j?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));};
+    if(plain){c.strokeStyle=col;c.lineWidth=w;path();c.stroke();}
+    else if(bk){c.strokeStyle=rgba(col,.4);c.lineWidth=w*.78;path();c.stroke();}
+    else{c.strokeStyle=shade(col,.6);c.lineWidth=w+2.2;path();c.stroke();c.strokeStyle=col;c.lineWidth=w;path();c.stroke();c.save();c.translate(0,-w*.2);c.strokeStyle='rgba(255,255,255,.36)';c.lineWidth=Math.max(1.2,w*.26);path();c.stroke();c.restore();}}
+    run=run.length?[run[run.length-1]]:[];};
   for(let x=a;;x+=3){const xx=Math.min(x,b),y=fn(xx),k=backFn?backFn(xx):false;if(bk===null)bk=k;if(k!==bk){run.push([xx,y]);flush();bk=k;}run.push([xx,y]);if(xx>=b)break;}flush();}
 function strokePiece(c,fn,p,gaps,backFn){let a=p.a,b=p.b;gaps.forEach(g=>{if(Math.abs(g-a)<.8)a+=3;if(Math.abs(g-b)<.8)b-=3;});if(b<=a)return;
-  if(p.k==='rna'){strokeRun(c,fn,a,b,css('--rna'),8,backFn);c.save();c.setLineDash([2,4]);strokeRun(c,fn,a+2,b-2,'rgb(255,255,255)',2);c.restore();}
+  if(p.k==='rna'){strokeRun(c,fn,a,b,css('--rna'),8,backFn);c.save();c.setLineDash([2,4]);strokeRun(c,fn,a+2,b-2,'rgb(255,255,255)',2,null,true);c.restore();}
   else strokeRun(c,fn,a,b,p.col||css('--new'),6.5,backFn);}
 function backFns(st){const H=st.hx>.5,s=x=>Math.sin(K0*x),sp=x=>Math.sin(ph(x,st));
   return[x=>H?s(x)<0:helixness(x,st)>.5&&sp(x)<0, x=>H&&s(x)>0, x=>H&&s(x)<0, x=>H?s(x)>0:helixness(x,st)>.5&&sp(x)>0];}
@@ -473,13 +490,11 @@ function drawScene(c,st,o){o=o||{};fno++;
   const VW=1000,VH=520,[ttF,tnF,bnF,btF]=[0,1,2,3].map(i=>x=>yy(x,st)[i]);
   /* rungs */
   const np=newPieces(st);c.lineCap='round';
-  for(let x=-8;x<=1008;x+=13){const Y=yy(x,st),h=st.hx>0?0:helixness(x,st);
-    if(h>.02){c.strokeStyle=rgba(css('--rung'),h);c.lineWidth=3;c.beginPath();c.moveTo(x,Y[0]);c.lineTo(x,Y[3]);c.stroke();}
-    if(h<.98){const a=1-h;c.lineWidth=3;
-      if(covers(np.T,x)){c.strokeStyle=rgba(css('--rung'),a);c.beginPath();c.moveTo(x,Y[0]);c.lineTo(x,Y[1]);c.stroke();}
-      else if(x<st.fx-6){c.strokeStyle=rgba(css('--rung'),a*.9);c.beginPath();c.moveTo(x,Y[0]);c.lineTo(x,Y[0]+9);c.stroke();}
-      if(covers(np.B,x)){c.strokeStyle=rgba(css('--rung'),a);c.beginPath();c.moveTo(x,Y[2]);c.lineTo(x,Y[3]);c.stroke();}
-      else if(x<st.fx-6){c.strokeStyle=rgba(css('--rung'),a*.9);c.beginPath();c.moveTo(x,Y[3]);c.lineTo(x,Y[3]-9);c.stroke();}}}
+  for(let x=-8;x<=1008;x+=13){const Y=yy(x,st),h=st.hx>0?0:helixness(x,st),bT=baseAt(x),bB=COMPB[bT];
+    if(h>.02)rung(c,x,Y[0],Y[3],bT,h*.85);
+    if(h<.98){const a=1-h;
+      if(covers(np.T,x))rung(c,x,Y[0],Y[1],bT,a);else if(x<st.fx-6)stub(c,x,Y[0],1,bT,a*.9);
+      if(covers(np.B,x))rung(c,x,Y[3],Y[2],bB,a);else if(x<st.fx-6)stub(c,x,Y[3],-1,bB,a*.9);}}
   /* topoisomerase cut: hide a short stretch of both strands */
   /* templates */
   const BF=backFns(st);strokeRun(c,ttF,-10,1010,css('--old'),6.5,BF[0]);strokeRun(c,btF,-10,1010,css('--old'),6.5,BF[3]);
@@ -498,8 +513,7 @@ function drawScene(c,st,o){o=o||{};fno++;
     c.restore();}
   /* enzymes */
   (st.enz||[]).forEach(z=>{if(z.a<=0)return;if(z.ghost){c.save();c.globalAlpha=z.a*.9;c.setLineDash([5,4]);c.strokeStyle='#c92a2a';c.lineWidth=2;c.beginPath();c.ellipse(z.x,z.y,z.rx,z.ry,0,0,7);c.stroke();c.setLineDash([]);c.font='800 18px sans-serif';c.fillStyle='#c92a2a';c.textAlign='center';c.fillText('✕',z.x,z.y+6);c.restore();return;}
-    blob(c,z.x,z.y,z.rx,z.ry,z.sd||1,z.col,z.a);
-    if(z.hole){c.save();c.globalAlpha=z.a;c.fillStyle=rgba(css('--nuc'),.9);c.beginPath();c.ellipse(z.x,z.y,z.rx*.35,z.ry*.45,0,0,7);c.fill();c.restore();}});
+    if(z.id==='hel')helRing(c,z.x,z.y,z.a);else if(z.id==='topo')topoClamp(c,z.x,z.y,z.a);else{blob(c,z.x,z.y,z.rx,z.ry,z.sd||1,z.col,z.a);if(z.id==='pol'){c.save();c.globalAlpha*=z.a*.5;c.strokeStyle='#8a4a00';c.lineWidth=1.8;c.beginPath();c.ellipse(z.x,z.y,z.rx*.55,z.ry*.42,0,Math.PI*1.1,Math.PI*1.9);c.stroke();c.restore();}}});
   /* the helicase ring sits around the strands: redraw the strands across it */
   if(st.swivel>0){const x=st.fx+150;c.save();c.globalAlpha=st.swivel;c.strokeStyle='#5f3dc4';c.lineWidth=2.5;c.beginPath();c.ellipse(x,YM,40,12,0,Math.PI*1.1,Math.PI*1.9);c.stroke();arrowLine(c,[x+28,YM-9],[x+38,YM-4],'#5f3dc4',2.5);c.restore();}
   /* fade the other fork's side */
@@ -624,7 +638,7 @@ function enzyme(id,x,y,a,extra){const D={hel:{rx:22,ry:34,col:'#e6a700',hole:1,s
 function stateAt(T){const st={T,fx:X0,o:0,S:0,lead:null,frags:[],enz:[],ssb:0,hx:0,sep:0,cut:0,swivel:0,fade:1,flash:[]};
   const fade12=1-E(T,12.1,12.3);
   st.fx=X0+250*E(T,1.15,1.95)+200*E(T,6.1,6.9)+190*E(T,8.4,8.65)+430*E(T,12.1,12.5);
-  st.o=E(T,1.0,1.15);
+  st.o=E(T,1.06,1.2);
   st.S=1*E(T,1.2,1.95)-.9*E(T,2.3,2.85);
   st.cut=T>2.32&&T<2.8?1:0;st.swivel=E(T,2.3,2.4)*(1-E(T,2.75,2.85));
   if(T>=4.1){const le=X0+P+42*E(T,5.15,5.9)+285*E(T,6.1,6.9)+190*E(T,8.4,8.65);
@@ -637,13 +651,13 @@ function stateAt(T){const st={T,fx:X0,o:0,S:0,lead:null,frags:[],enz:[],ssb:0,hx
   st.ssb=E(T,3.0,3.5)*fade12;st.fade=1-E(T,12.2,12.5);
   st.sep=34*E(T,12.55,12.85);st.hx=E(T,12.6,12.95);
   const Z=st.enz;
-  Z.push(enzyme('hel',st.fx+2,YM,E(T,.85,1.0)*fade12));
+  Z.push(enzyme('hel',st.fx+2,YM,E(T,1.0,1.1)*fade12));
   Z.push(enzyme('topo',st.fx+150,YM-60*(1-E(T,2.0,2.2)),E(T,2.0,2.2)*fade12));
   // primase visits
   const pv=[[4.0,4.38,X0+14,YT+G/2],[4.42,4.85,FR[0].s-14,YB-G/2],[7.95,8.12,FR[1].s-14,YB-G/2],[8.62,8.78,FR[2].s-14,YB-G/2]];
   pv.forEach(([a,b,x,y])=>{const al=E(T,a,a+.06)*(1-E(T,b-.04,b));if(al>0)Z.push(enzyme('prim',x,y,al));});
   if(T>=5)Z.push(enzyme('pol',(st.lead?st.lead.end:X0+P)+18,YT+G/2,E(T,5.0,5.15)*fade12,{tag:'L'}));
-  const gv=[[7.05,7.9,0],[8.1,8.44,1],[8.76,9.0,2]];
+  const gv=[[7.05,7.9,0],[8.1,8.44,1],[8.76,8.95,2]];
   gv.forEach(([a,b,j])=>{const al=E(T,a,a+.06)*(1-E(T,b-.04,b));if(al>0)Z.push(enzyme('pol',st.frags[j].e-18,YB-G/2,al,{tag:'G'}));});
   const rv=[[10.0,10.34,'t'],[10.36,10.68,0],[10.68,10.99,1]];
   rv.forEach(([a,b,j])=>{const al=E(T,a,a+.05)*(1-E(T,b-.04,b));if(al<=0)return;
@@ -679,7 +693,7 @@ function stepLabels(c,st,i,q){const ink=css('--ink'),soft=css('--soft'),T=st.T;c
     if(st.frags[0].pr>.9){label(c,'RNA primer',FR[0].s-14,YB-G-18,'center',css('--rna'),14);}}
   if(i>=5&&i<=9){const z=st.enz.find(e=>e.id==='pol'&&e.tag==='L'&&e.a>.5);if(z){lead(c,z.x,YT-30,z.x,z.y-z.ry+2);label(c,'DNA polymerase',z.x,YT-38,'center',ink,15);}}
   if(i===5){label(c,'new DNA grows 5′→3′ →',X0+P+10,YT+G+52,'left',css('--new'),14);}
-  if(i===6||i===8){const L=st.lead;if(L&&L.end>X0+120){arrowLine(c,[L.end-60,YT+G+22],[L.end-20,YT+G+22],css('--new'),2.5);label(c,'Leading strand: continuous, toward the fork',Math.max(300,(X0+L.end)/2-40),YT+G+40,'center',css('--new'),15);}}
+  if(i===6||i===8){const L=st.lead;if(L&&L.end>X0+120){arrowLine(c,[L.end-60,YT+G+22],[L.end-20,YT+G+22],css('--new'),2.5);label(c,'Leading strand: continuous',X0+28,YT+G+40,'left',css('--new'),14.5);}}
   if(i>=7&&i<=8){const z=st.enz.find(e=>e.id==='pol'&&e.tag==='G'&&e.a>.5);if(z){lead(c,z.x,YB+34,z.x,z.y+z.ry-2);label(c,'DNA polymerase',z.x,YB+52,'center',ink,15);}}
   if(i>=6&&i<=8){const L=st.lead;if(L&&L.end>X0+60){label(c,'5′',X0+10,YT+G+21,'center',css('--new'),14,800);label(c,'3′',L.end-4,YT+G+21,'center',css('--new'),14,800);}
     st.frags.forEach((f,j)=>{if(f.pr<.9||f.e==null||f.e>f.s-P-20)return;label(c,'5′',f.s-6,YB-G-9,'center',css('--lag'),13,800);label(c,'3′',f.e+8,YB-G-9,'center',css('--lag'),13,800);});
@@ -844,11 +858,11 @@ function drawBub(){if(!bv.W)return;fno++;bv.begin();const c=bv.c,{M,cnt,xl,xr,di
   const inB=x=>x>xl+6&&x<xr-6;
   const cov=(ms,x)=>ms.some(m=>m.seg.some(s=>x>=s.a-1&&x<=s.b+1));
   c.lineCap='round';
-  for(let x=-6;x<=1006;x+=12){const inside=x>xl&&x<xr;c.lineWidth=3;
-    if(!inside){c.strokeStyle=css('--rung');c.beginPath();c.moveTo(x,tY2(x));c.lineTo(x,bY2(x));c.stroke();continue;}
-    if(cov(M.top,x)){c.strokeStyle=css('--rung');c.beginPath();c.moveTo(x,tY2(x));c.lineTo(x,tN(x));c.stroke();}else{c.strokeStyle=css('--rung');c.beginPath();c.moveTo(x,tY2(x));c.lineTo(x,tY2(x)+9);c.stroke();}
-    c.globalAlpha=fol?.25:1;if(cov(M.bot,x)){c.beginPath();c.moveTo(x,bY2(x));c.lineTo(x,bN(x));c.stroke();}else{c.beginPath();c.moveTo(x,bY2(x));c.lineTo(x,bY2(x)-9);c.stroke();}c.globalAlpha=1;}
-  const line=(fn,a,b,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();for(let x=a;;x+=3){const xx=Math.min(x,b);xx===a?c.moveTo(xx,fn(xx)):c.lineTo(xx,fn(xx));if(xx>=b)break;}c.stroke();};
+  for(let x=-6;x<=1006;x+=12){const inside=x>xl&&x<xr,bT=baseAt(x),bB=COMPB[bT];
+    if(!inside){rung(c,x,tY2(x),bY2(x),bT,.85);continue;}
+    if(cov(M.top,x))rung(c,x,tY2(x),tN(x),bT,1);else stub(c,x,tY2(x),1,bT,.9);
+    const fa=fol?.25:1;if(cov(M.bot,x))rung(c,x,bY2(x),bN(x),bB,fa);else stub(c,x,bY2(x),-1,bB,.9*fa);}
+  const line=(fn,a,b,col,w)=>strokeRun(c,fn,a,b,col,w,null,col==='#fff');
   line(tY2,-10,1010,css('--old'),6.5);c.globalAlpha=fol?.25:1;line(bY2,-10,1010,css('--old'),6.5);c.globalAlpha=1;
   const drawM=(m,fn,dim)=>{c.globalAlpha=dim?.25:1;const n=m.seg.length;m.seg.forEach((s,j)=>{let a=s.a,b=s.b;if(a===Math.min(...m.seg.map(z=>z.a)))a+=2;if(b===Math.max(...m.seg.map(z=>z.b)))b-=2;if(b<=a)return;
       if(s.k==='rna'){line(fn,a,b,css('--rna'),8);c.save();c.setLineDash([2,4]);line(fn,a+2,b-2,'#fff',2);c.restore();}else line(fn,a,b,m.role==='lead'?css('--new'):css('--lag'),6.5);});
@@ -858,7 +872,7 @@ function drawBub(){if(!bv.W)return;fno++;bv.begin();const c=bv.c,{M,cnt,xl,xr,di
   M.top.forEach(m=>drawM(m,tN,false));M.bot.forEach(m=>drawM(m,bN,fol));
   // polymerases + helicases
   cnt.pols.forEach(([x,y])=>blob(c,x,y,17,13,x,'#f08c00',y>BYM&&fol?.25:1));
-  if(dist>6){blob(c,xl,BYM,14,26,2,'#e6a700',1);blob(c,xr,BYM,14,26,3,'#e6a700',1);}
+  if(dist>6){helRing(c,xl,BYM,1,.85);helRing(c,xr,BYM,1,.85);}
   // origin + labels
   c.save();c.setLineDash([5,4]);c.strokeStyle=css('--gold');c.lineWidth=2;c.beginPath();c.moveTo(OX,BYT-26);c.lineTo(OX,BYB+26);c.stroke();c.restore();
   label(c,'origin',OX,BYB+46,'center',css('--soft'),13);
@@ -902,10 +916,10 @@ function drillPieces(R,g){/* which template carries the asked strand, and a piec
   return{onTop,grow,a,b,tip:grow>0?b:a,tail:grow>0?a:b};}
 function drawFork(c,R,reveal){const g=geo(R);const tY=x=>g.yA(x,true),bY=x=>g.yA(x,false);fno++;
   const armLo=R.dir>0?-40:g.xf,armHi=R.dir>0?g.xf:1040;
-  for(let x=-6;x<=1006;x+=12){c.strokeStyle=css('--rung');c.lineWidth=3;c.lineCap='round';const arm=x>armLo&&x<armHi;if(!arm){c.beginPath();c.moveTo(x,tY(x));c.lineTo(x,bY(x));c.stroke();}else if(Math.abs(x-g.xf)>20){c.beginPath();c.moveTo(x,tY(x));c.lineTo(x,tY(x)+9);c.stroke();c.beginPath();c.moveTo(x,bY(x));c.lineTo(x,bY(x)-9);c.stroke();}}
-  const line=(fn,a,b,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();for(let x=a;;x+=3){const xx=Math.min(x,b);xx===a?c.moveTo(xx,fn(xx)):c.lineTo(xx,fn(xx));if(xx>=b)break;}c.stroke();};
+  for(let x=-6;x<=1006;x+=12){const arm=x>armLo&&x<armHi,bT=baseAt(x);if(!arm)rung(c,x,tY(x),bY(x),bT,.85);else if(Math.abs(x-g.xf)>20){stub(c,x,tY(x),1,bT,.9);stub(c,x,bY(x),-1,COMPB[bT],.9);}}
+  const line=(fn,a,b,col,w)=>strokeRun(c,fn,a,b,col,w,null,col==='#fff');
   line(tY,-10,1010,css('--old'),6.5);line(bY,-10,1010,css('--old'),6.5);
-  blob(c,g.xf,DYM,14,26,4,'#e6a700',1);
+  helRing(c,g.xf,DYM,1,.85);
   const tl=g.xe<500?'left':'right',topEnd=(tl==='left')?(R.t5R?'3′':'5′'):(R.t5R?'5′':'3′'),botEnd=topEnd==='5′'?'3′':'5′';
   const lx=g.xe<500?14:986,al=g.xe<500?'left':'right';label(c,topEnd,lx,DYT-14,al,css('--old'),20,800);label(c,botEnd,lx,DYB+32,al,css('--old'),20,800);
   label(c,'template',g.xe<500?48:952,DYT-16,al,css('--soft'),13);label(c,'template',g.xe<500?48:952,DYB+30,al,css('--soft'),13);
